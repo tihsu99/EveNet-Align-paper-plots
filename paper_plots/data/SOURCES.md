@@ -71,6 +71,31 @@ Frozen on 2026-12-10 (user: replaces the ttbar m_tt stress test in the paper).
 | `data/toy/v9/eval-pidm-100-clf.json` | `45ab14329e655664` | same run, `v5_eval_pidm_clf.json`: PIDM + classifier after 25/50/75/100 updates. |
 | `data/toy/v9/eval-pidm-100-clf-only.json` | `571842548173bc74` | same run (run 05b, 2026-12-10), `v5_eval_pidm_clf_only.json`: PIDM classifier only (data loss + classifier BCE, no physics term; the ttbar velocity + classifier control) after 25/50/75/100 updates. Not yet in the paper table. |
 
+## TTbar event-level predictions on the evaluation split
+
+The [held-out data release](ttbar/heldout/README.md) includes nine aligned sets of neutrino predictions
+for the 39,440 evaluation events from the retrospective split below. The paper selection retains
+26,789 events. Use the saved `physics_keep` mask. The two EveNet draws are specific to DGPO and PIDM.
+
+The [manifest](ttbar/heldout/manifest.json) records the source checkpoints and hashes, with local
+cluster paths omitted. The [checksum list](ttbar/heldout/SHA256SUMS) covers the nine NERSC files
+and the two NumPy archives, which preserve all model and event fields, plus the public manifest.
+
+| File | SHA256 prefix |
+| --- | --- |
+| `data/ttbar/heldout/dgpo_oracle_only.pt` | `a713ff9a887befae` |
+| `data/ttbar/heldout/dgpo_population_only.pt` | `e2bdd6542101e6df` |
+| `data/ttbar/heldout/dgpo_pretrained.pt` | `01506b4aa7f2c89b` |
+| `data/ttbar/heldout/from_scratch.pt` | `799d573361415c95` |
+| `data/ttbar/heldout/nominal.pt` | `48b00df5a1a64f72` |
+| `data/ttbar/heldout/pidm_combined.pt` | `cd0ba30085853974` |
+| `data/ttbar/heldout/pidm_oracle_only.pt` | `4b99fb9d53654e5f` |
+| `data/ttbar/heldout/pidm_population_only.pt` | `804eaf1d56aeb0fc` |
+| `data/ttbar/heldout/pidm_pretrained.pt` | `051b0b85effcea3c` |
+| `data/ttbar/heldout/manifest.json` | `45c78df0070a5a70` |
+| `data/ttbar/heldout/ttbar_extra.npz` | `e1248d708ca92c47` |
+| `data/ttbar/heldout/ttbar_heldout.npz` | `122f1ea140500c6b` |
+
 ## TTbar DGPO retrospective 30/70 selection
 
 The exporter `prepare/export_ttbar_reward_split.py` uses the same K1/DDIM20 prediction hashes as the FPD history. The locked JSON records the split digest, policy identities, grids and checkpoints. Each subset has its own SVD response.

@@ -1,0 +1,106 @@
+{
+  "event_id_and_pass_sha256": "a0e5220b60aa472ebc6286f6af5419c5d1951f2e58f84b4f3cc454b1ec3aeba0",
+  "extra_source": "c2, matched by event_id",
+  "selection": "All held-out events. Apply physics_keep for paper cuts, not the legacy num_bjet query.",
+  "models": {
+    "nominal": {
+      "arm": "nominal",
+      "checkpoint": "step-004800",
+      "parts": "14",
+      "policy_sha256": "ed389dd5d8e2d9800138e905d642bc6de0c576fb5cc8d5c936f7e51390c5a97c",
+      "candidates_sha256_sorted_by_id": "d5df4b7ecf3a015137abde9b53c0215cd2a118c441e48b5078c769b1b1222181",
+      "file": "nominal.pt",
+      "sha256": "48b00df5a1a64f72979c0d8a37fbb84eae6baefb83233a365e26f85d0c26e76e",
+      "events": 39440,
+      "physics_pass": 26789
+    },
+    "classifier": {
+      "arm": "classifier",
+      "checkpoint": "step-001300",
+      "parts": "14",
+      "policy_sha256": "dfe7fd33f90caaa56d397c5728e02f86a0f6ea218d71b216828bbd48c5847aac",
+      "candidates_sha256_sorted_by_id": "f00d66ef3be365a4ec37f9d5185e3c84837fd8b3e061cbc88481740105644c5e",
+      "file": "dgpo_population_only.pt",
+      "sha256": "e2bdd6542101e6df31136e6e7f253fb99635b63158f1d8d178141c1a69171c49",
+      "events": 39440,
+      "physics_pass": 26789
+    },
+    "truth": {
+      "arm": "truth",
+      "checkpoint": "step-002900",
+      "parts": "14",
+      "policy_sha256": "4141a505cde08bfe1f2acb21df3f72854dfa46b2482663054021ed6dc7e22081",
+      "candidates_sha256_sorted_by_id": "262698d621680cb7f296672d8db677d2619b664602f4839a0ac60708a7ea0a24",
+      "file": "dgpo_oracle_only.pt",
+      "sha256": "a713ff9a887befae404282ef6a26f34dcbfa20f055ecfaf7a3358b44cb0ec4aa",
+      "events": 39440,
+      "physics_pass": 26789
+    },
+    "velocity": {
+      "arm": "velocity",
+      "checkpoint": "step-000050",
+      "parts": "28",
+      "policy_sha256": "22d609e14fe045a682e23b2a9774c1a00240e91cbf287e54bdc71bde148ac8ba",
+      "candidates_sha256_sorted_by_id": "7eaffdf786475621406a93b8035928b58c53c33aa84557243c8729bfe6ff5d12",
+      "file": "pidm_population_only.pt",
+      "sha256": "804eaf1d56aeb0fcabc23e1fcbff80e64526b8e1871aada4f61167125a47adb4",
+      "events": 39440,
+      "physics_pass": 26789
+    },
+    "c2": {
+      "arm": "c2",
+      "checkpoint": "step-000020",
+      "parts": "28",
+      "policy_sha256": "d81a30df8211919793d756812e7db78efb560a6174bd2733a7c82f4155571221",
+      "candidates_sha256_sorted_by_id": "5be62c887ac2958839b4adfe4ff88813332986b73e3f1ab98ce3f8a28e2ea5d4",
+      "file": "pidm_combined.pt",
+      "sha256": "cd0ba30085853974bb19ff964fefcd4eab0201495d4ab19eb5069b1218a0836f",
+      "events": 39440,
+      "physics_pass": 26789
+    },
+    "b1": {
+      "arm": "b1",
+      "checkpoint": "epoch-021",
+      "parts": "28",
+      "policy_sha256": "818532bfd00772344e04a19715bef907b5c4600915d82af25851388c0782fa3a",
+      "candidates_sha256_sorted_by_id": "dd759e71360dfc61c669ebcf12b624d34fdd34dcb4668bce01a58dee3a4d1178",
+      "file": "pidm_oracle_only.pt",
+      "sha256": "4b99fb9d53654e5f596a6e13f4bb84434b7e81ca239d618b85e63916a2e11c38",
+      "events": 39440,
+      "physics_pass": 26789
+    },
+    "dgpo0": {
+      "arm": "dgpo0",
+      "checkpoint": "step-000000",
+      "parts": "14",
+      "policy_sha256": "1d13c6a6b4ad37ac0a63e9e5993d56e6c2b416fa5c9b52543e8faf3203f3abe8",
+      "candidates_sha256_sorted_by_id": "e68411a2479305e6e76aba28cfd5bb53460fbaccd8b1cc7aa789303fcc370b8b",
+      "file": "dgpo_pretrained.pt",
+      "sha256": "01506b4aa7f2c89bdd5e3158554103ca29448b699e7a7647c08f013af59006e2",
+      "events": 39440,
+      "physics_pass": 26789
+    },
+    "pidm0": {
+      "arm": "pidm0",
+      "checkpoint": "step-000000",
+      "parts": "28",
+      "policy_sha256": "3ef60440261c36581a38885fed83288fd41889e33228f8ea7fbad0f044fa7b43",
+      "candidates_sha256_sorted_by_id": "0fbfc10935db8eaf663e7e074ff895ae654a0e1f08d9fd7e17f9622add9ff4f7",
+      "file": "pidm_pretrained.pt",
+      "sha256": "051b0b85effcea3c747614927228bf7f2bcf619c24c0aacec1bc3dd3190afd95",
+      "events": 39440,
+      "physics_pass": 26789
+    },
+    "scratch": {
+      "arm": "scratch",
+      "checkpoint": "epoch-0296",
+      "parts": "14",
+      "policy_sha256": "ab69f7a899c57d85c1a0b36a24931beb9e5785afc337c1c0f1b00a81eaf66006",
+      "candidates_sha256_sorted_by_id": "88a092277907d93869b6371514c928c56baf1ce6d83d42db141935d37b39801a",
+      "file": "from_scratch.pt",
+      "sha256": "799d573361415c956321896b9ed00e214cf353d9a00e48bfdef45d1d2db01154",
+      "events": 39440,
+      "physics_pass": 26789
+    }
+  }
+}

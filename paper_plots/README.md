@@ -119,6 +119,10 @@ pseudo-experiment samples and do not measure variation across training runs.
 
 ## Data
 
+[TTbar event-level data](data/ttbar/heldout/README.md) include the six DGPO and PIDM configurations,
+two EveNet reference draws and the scratch model on the same 39,440 events. The NumPy example
+uses the 26,789 events that pass the paper selection.
+
 `data/SOURCES.md` lists where every file came from and its sha256. To add results (a later checkpoint, a new arm),
 copy the new table into `data/`, update `SOURCES.md`, rerun `plot.py`.
 
