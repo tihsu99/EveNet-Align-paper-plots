@@ -1,4 +1,4 @@
-"""Data choices and physical layout of the ttbar figure."""
+"""Data choices and physical layouts of the two ttbar figures."""
 from config import FIGURES
 from figure2_config import FIGURE2, PRINT
 
@@ -9,7 +9,12 @@ BINS = FIGURES["ttbar_unfolding_bins"]
 DIST = HISTORY["dist_observables"]
 UNFOLD = HISTORY["unfold_observables"]
 METRICS = ["fpd", *DIST, *UNFOLD]
+SOURCE = "data/ttbar/figure3"
+TOP_COLUMNS = ["fpd", *DIST, "J", *UNFOLD]
+W_GAINS = ["J0", "JL", "JR"]
+W_REDUCTIONS = ["sig0", "sigL", "sigR", "A"]
 TRAINING = ("DGPO", "PIDM")
+PIDM_LABELS = {"velocity": "Classifier", "b1": "4-momentum loss", "c2": "Combined"}
 SCRATCH = {"arm": "scratch", "label": "Scratch", "guidance": "—"}
 # Manuscript information source, color key, DGPO arm and PIDM arm. Read steps from the locks.
 RUNS = {
@@ -22,6 +27,7 @@ STEP_LABELS = {
     "pretrained": STYLE["labels"]["pretrained"],
     **{spec[1]: f"DGPO ({guidance.lower()} reward)" for guidance, spec in RUNS.items()},
 }
+REFERENCE_LINE = {"color": "#34383D", "ls": (0, (4, 2)), "lw": 0.9}
 OBS = "pt_t1"
 X_METRIC = {
     "metric": "fpd", "column": "fpd_ratio", "label": "Relative FPD",
@@ -32,34 +38,61 @@ LAYOUT = {
     "top_widths": (40, 60), "top_gap": 0.065,
     "letter_pt": PRINT["letter_pt"], "key_pt": PRINT["legend_pt"],
     # Left, bottom, right and top margins inside each export.
-    "plot_margin_pt": {"a": (32, 47, 5, 16), "b": (34, 47, 6, 16), "c": (91, 30, 6, 32)},
+    "plot_margin_pt": {"a": (32, 47, 5, 16), "b": (34, 47, 6, 16)},
     "subsets": {"a": "Selection (30%)", "b": "Evaluation (70%)", "c": "Evaluation (70%)"},
     "after_selection_alpha": 0.48,
     "trajectory_ylim": (-1.5, 6.9), "display_stride": 500,
     "guide": {"color": "0.73", "lw": 0.55, "zorder": 0},
     "steps": {
         "heights": (1.64, 1), "angle": 52, "label_pt": 7.0,
-        "ratio_ylim": (1.32, 2.36), "gain_ylim": (-1.1, 7),
+        "xlabel": r"$p_T(t_1)$ [GeV]",
+        "ratio_ylim": (1.32, 2.79), "gain_ylim": (-1.1, 7),
         "ratio_tick": 0.2, "gain_tick": 2,
         "linewidth": PRINT["line_lw"], "label_offset_pt": 25.5,
     },
     "heatmap": {
-        "training_width": 42, "rule_inset": 2, "group_gap": 10, "method_gap": 4,
-        "heading_y": 6.5, "rule_y": 14, "column_y": 22.8,
+        "training_width": 42, "rule_inset": 2, "group_gap": 6, "method_gap": 4,
+        "margins": (91, 30, 6, 32), "show_direction": True,
+        "guidance_labels": {"4-momentum loss": r"$p^\mu$ loss"},
+        "heading_y": 6.5, "heading_pt": 8.1, "rule_y": 14, "column_y": 22.8,
         "value_pt": 7.7, "label_pt": 7.6, "scale_pt": 7.0,
         "scale_size": (94, 4.5), "scale_bottom": 20,
         "ink": "#162328", "rule": "#899696", "grid": "#FFFFFF",
         "colors": ("#D4A162", "#F3D4A9", "#FAF9F6", "#CFC9DF", "#9D90B8"),
-        # The limits apply only to color. Cell labels keep the entire signed reduction.
+        # Heading, fields, color limits and relative block width. Equal limits share a key.
         "blocks": [
-            ("Reduction in FPD and $W_1$ (%)", ["fpd", *DIST], (-90, 90)),
-            ("Median unfolded uncertainty reduction (%)", UNFOLD, (-18, 7)),
+            ("Reduction in FPD and $W_1$ (%)", ["fpd", *DIST], (-90, 90), 185),
+            ("Gain (%)", ["J"], (-18, 7), 34),
+            ("Median unfolded uncertainty reduction (%)", UNFOLD, (-18, 7), 180),
         ],
         "labels": {
             "fpd": "FPD", "nu_pt": r"$W_1(p_T^\nu)$", "nu_eta": r"$W_1(\eta^\nu)$",
             "nu_phi": r"$W_1(\phi^\nu)$", "top_mass": r"$W_1(m_t)$",
-            "pt_t1": r"$p_T^{t_1}$", "pt_t2": r"$p_T^{t_2}$", "pt_tt": r"$p_T^{t\bar{t}}$",
-            "y_tt": r"$y_{t\bar{t}}$", "dphi_ll": r"$|\Delta\phi_{\ell\ell}|/\pi$",
+            "J": r"$\widetilde{J}$", "pt_t1": r"$p_T(t_1)$", "pt_t2": r"$p_T(t_2)$",
+            "pt_tt": r"$p_T(t\bar{t})$", "y_tt": r"$y(t\bar{t})$", "dphi_ll": r"$|\Delta\phi_{\ell\ell}|/\pi$",
+        },
+    },
+}
+
+HELICITY = {
+    "stem": "Figure_ttbar_Whelicity", "height_mm": 204 * 25.4 / 72,
+    "widths": (40, 60), "gap": 0.01, "margins": (36, 26, 22, 18),
+    "level": 0.683, "limits": (1.60, 1.57), "major": 0.5, "minor": 0.1,
+    "models": {"scratch": "scratch", "dgpo0": "pretrained", **{v[2]: v[1] for v in RUNS.values()}},
+    "fill": {"dgpo0": "#D5E6E5", "nominal": "#F6F2F8"},
+    "zero": {"color": "0.65", "ls": (0, (3, 2)), "lw": 0.5, "zorder": 0},
+    "legend": {"columnspacing": 1.0, "handlelength": 1.4, "handletextpad": 0.4},
+    "heatmap": {
+        **LAYOUT["heatmap"], "training_width": 37, "margins": (80, 36, 6, 32),
+        "scale_size": (57, 4.5), "scale_bottom": 26, "show_direction": False,
+        "label_pt": 7.35, "value_pt": 7.6,
+        "blocks": [
+            (r"Gain in $\widetilde{J}$ (%)", W_GAINS, (-60, 27), 3),
+            ("Uncertainty reduction (%)", W_REDUCTIONS, (-80, 14), 4),
+        ],
+        "labels": {
+            "J0": r"$f_0$", "JL": r"$f_L$", "JR": r"$f_R$", "sig0": r"$\sigma_0$",
+            "sigL": r"$\sigma_L$", "sigR": r"$\sigma_R$", "A": r"$A_{LR}$",
         },
     },
 }

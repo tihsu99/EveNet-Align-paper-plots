@@ -1,0 +1,9 @@
+# Frozen inputs for the two top-pair figures
+
+These tables come from `Figure3_sources.zip` (SHA-256 `2fbd137c556685414f375b2207cb6db1b1a94421f42f08e8e62f7ec63b95ca52`). The four CSVs in `fig3_design/derived` and `inputs/published_TableV_pt.csv` are unchanged. `projected.csv` keeps the eight relevant projections per method from `inputs/projected.csv`, with the original precision. The unrelated historical `table-v.csv` is unused.
+
+The archive and the repository agree on the split, the 41 displayed trajectory points (including each origin), all 16 bins and all 70 pre-existing heatmap entries to within 1e-9. The plotted published values also match the ν²-Flows row of [Raine et al., Table V](https://doi.org/10.1103/PhysRevD.109.012005) in the repository. They retain that study's ν-truth denominator.
+
+For the top spectra, take the median of the five joint-shape gains in `projected.csv` after dividing by the matched reference for each spectrum. Combined gives 3.3571%. The separate [upstream diagnostic](https://github.com/YirenNTU/EveNet-Align-paper-plots/tree/1320c74146919bc6e6518aaf8df115c4f9b5d3e3/paper_plots/data/dgpo_diagnostics) uses directions that perturb individual truth bins and measure the corresponding unfolded yield. Taking the median of its five per-observable `J_ratio` changes gives 2.8011%. That statistic does not enter either figure.
+
+The W fit used 14 bins, 10,000 Bayesian iterations and 200,000 independent Poisson histograms per reconstruction. All nine matrices in `W_fit_10k.csv` already include the full local two-coordinate calibration. The slope columns are diagnostic only. The three information projections use the profiled fraction estimates. DGPO and Scratch use `dgpo0`, PIDM uses `pidm0`. The covariances describe statistical fluctuations conditional on the fixed response.

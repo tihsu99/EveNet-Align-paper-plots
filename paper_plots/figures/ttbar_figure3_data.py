@@ -6,12 +6,15 @@ import numpy as np
 import pandas as pd
 
 from figure3_config import (BINS, DIST, FPD_HISTORY, HISTORY, LAYOUT, METRICS, OBS,
-                            RUNS, SCRATCH, SPLIT, TRAINING, UNFOLD, X_METRIC)
+                            PIDM_LABELS, RUNS, SCRATCH, SOURCE, SPLIT, TOP_COLUMNS,
+                            TRAINING, UNFOLD, W_GAINS, W_REDUCTIONS, X_METRIC)
 from figures.common import repo_path, sha256
 from figures.ttbar_fpd_history import load as load_fpd
 from figures.ttbar_method_split import additional, scratch_loss
 from figures.ttbar_reward_ablation import load as load_rewards
 from figures.ttbar_reward_history import load as load_history
+
+DATA = repo_path(SOURCE)
 
 
 def table_from_tex(path):
@@ -60,12 +63,19 @@ def trajectories(scan, lock, digest):
             shown = step % stride == 0 or selected or step == lock["last"][arm]
             points.append([model, arm, step, row.fpd_ratio, 1-y/100, y, selected, shown])
     assert len(points) == len(med) == len(scan) + len(RUNS)
-    return pd.DataFrame(points, columns=["model", "arm", "step", X_METRIC["column"], "sigma_ratio",
-                                         "median_reduction_pct", "reported", "displayed"])
+    points = pd.DataFrame(points, columns=["model", "arm", "step", X_METRIC["column"], "sigma_ratio",
+                                           "median_reduction_pct", "reported", "displayed"])
+    saved = pd.read_csv(DATA / "selection_trajectory.csv", index_col=["arm", "step"]).sort_index()
+    shown = points[points.displayed].set_index(["arm", "step"]).sort_index()
+    pd.testing.assert_index_equal(shown.index, saved.index)
+    np.testing.assert_array_equal(shown.reported, saved.selected)
+    np.testing.assert_allclose(shown[[X_METRIC["column"], "median_reduction_pct"]], saved[["x", "y"]],
+                               rtol=0, atol=1e-9)
+    return points
 
 
 def differential(folder, lock, digest):
-    """Build every leading-top step from the 70% subset and its own MC reference."""
+    """Use indexed t1 on the evaluation sample and preserve the external normalization."""
     source = repo_path(BINS["data"])
     meta = json.loads(source.with_name("provenance.json").read_text())
     assert meta["selection_lock_sha256"] == digest and meta["subset"] == "evaluation"
@@ -95,7 +105,42 @@ def differential(folder, lock, digest):
     np.testing.assert_allclose(d.sigma_hybrid, d.sigma_dgpo, rtol=1e-12)
     np.testing.assert_allclose(d.ratio_hybrid_to_mcnu, d.ratio_dgpo_to_mcnu, rtol=1e-12)
     np.testing.assert_allclose(d.reduction_hybrid_pct, d.reduction_vs_pretrained_percent, atol=1e-9)
+    published = pd.read_csv(DATA / "published_TableV_pt.csv").sort_values("bin", ignore_index=True)
+    spec = BINS["nu2flows"]
+    source = pd.read_csv(repo_path(spec["data"]))
+    reference = source[(source.method == spec["method"]) & (source.observable == OBS)].sort_values("bin")
+    pd.testing.assert_frame_equal(published, reference.reset_index(drop=True), check_dtype=False)
+    np.testing.assert_array_equal(published[["bin", "mtt_bin", "x_bin"]], d[["bin", "mtt_bin", "observable_bin"]])
+    d["nu2flows_published"] = published.relative_uncertainty_to_nu_truth.to_numpy()
+    saved = pd.read_csv(DATA / "leading_top.csv").sort_values("bin")
+    np.testing.assert_array_equal(d.bin, saved.bin)
+    np.testing.assert_array_equal(d.nu2flows_published, saved.nu2flows_published)
+    np.testing.assert_allclose(d.ratio_pretrained_to_mcnu, saved.dgpo0, rtol=1e-12)
+    for _, model, arm, _ in RUNS.values():
+        np.testing.assert_allclose(d[f"ratio_{model}_to_mcnu"], saved[arm], rtol=1e-12)
+        np.testing.assert_allclose(d[f"reduction_{model}_pct"], saved[f"{arm}_reduction"], atol=1e-9)
     return d.drop(columns=["sigma_dgpo", "ratio_dgpo_to_mcnu", "reduction_vs_pretrained_percent"])
+
+
+def helicity():
+    """Read calibrated (fL, fR) covariances once. f0 = 1 - fL - fR."""
+    fit = pd.read_csv(DATA / "W_fit_10k.csv", index_col="arm")
+    assert fit.index.is_unique
+    covariances = {}
+    for arm, r in fit.iterrows():
+        cov = np.array([[r.C_LL, r.C_LR], [r.C_LR, r.C_RR]])
+        assert np.linalg.eigvalsh(cov).min() > 0
+        covariances[arm] = cov
+        np.testing.assert_allclose([r.sig0, r.sigL, r.sigR, r.A],
+                                   np.sqrt([cov.sum(), r.C_LL, r.C_RR, np.linalg.det(cov)]), rtol=1e-9)
+    # The common contour radius and pi cancel in the ratio of areas.
+    det = pd.Series({arm: np.linalg.det(cov) for arm, cov in covariances.items()})
+    for name in W_REDUCTIONS:
+        ratio = np.sqrt(det / fit.baseline.map(det)) if name == "A" else fit[name] / fit.baseline.map(fit[name])
+        reduction = 100 * (1 - ratio)
+        np.testing.assert_allclose(reduction, fit[f"{name}_reduction"], atol=1e-8)
+        fit[f"{name}_reduction"] = reduction
+    return fit, covariances
 
 
 def evaluation(methods, folders, lock, bins):
@@ -114,25 +159,43 @@ def evaluation(methods, folders, lock, bins):
                *[f"unfold_{q}_median_reduction_pct" for q in UNFOLD]]
     source = ["fd_full_reduction_pct", *[f"w1_{q}_reduction_pct" for q in DIST],
               *[f"svd_{q}_median_reduction_pct" for q in UNFOLD]]
+    summary = pd.read_csv(DATA / "comparison_percent.csv", index_col="arm")
+    projected = pd.read_csv(DATA / "projected.csv", index_col=["arm", "key"])
+    assert summary.index.is_unique and projected.index.is_unique
+    np.testing.assert_allclose(projected.fisher_gain_pct,
+                               100 * (projected.fisher_info / projected.fisher_info_ref - 1), atol=1e-6)
+    fit, covariances = helicity()
+    metrics = [*TOP_COLUMNS, *W_GAINS, *W_REDUCTIONS]
     checks = []
     for family, group, arm in keys:
         row = methods.loc[arm]
         clock = "epoch" if pd.notna(row.epoch) else "policy_step"
         assert row.family == family and row[clock] == ref.loc[arm, clock]
-        assert ref.loc[arm, "baseline"] == ("pidm0" if family == "PIDM" else "dgpo0")
+        baseline = "pidm0" if family == "PIDM" else "dgpo0"
+        assert ref.loc[arm, "baseline"] == fit.at[arm, "baseline"] == baseline
+        assert set(projected.loc[arm].reference) == {baseline}
         values = row[columns].to_numpy(dtype=float)
         expected = ref.loc[arm, source].to_numpy(dtype=float)
         np.testing.assert_allclose(values, expected, atol=1e-9, rtol=0)
-        for metric, value, archived in zip(METRICS, values, expected):
-            checks.append([family, group, arm, clock, int(row[clock]), metric, value, archived, round(value, 1)])
+        gains = projected.loc[arm].fisher_gain_pct
+        computed = dict(zip(METRICS, values))
+        computed["J"] = np.median([gains[f"mtt_{obs}"] for obs in UNFOLD])
+        computed.update({k: gains[k.replace("J", "f")] for k in W_GAINS})
+        computed.update({k: fit.at[arm, f"{k}_reduction"] for k in W_REDUCTIONS})
+        np.testing.assert_allclose([computed[m] for m in metrics], summary.loc[arm, metrics], atol=1e-8, rtol=0)
+        guidance = PIDM_LABELS[arm] if family == "PIDM" else group
+        for metric in metrics:
+            archived = summary.at[arm, metric]
+            checks.append([family, guidance, arm, clock, int(row[clock]), metric, computed[metric],
+                           archived, round(archived, 1) or 0.0])
     for _, model, arm, _ in RUNS.values():
         np.testing.assert_allclose(bins[f"reduction_{model}_pct"].median(),
                                    methods.loc[arm, f"unfold_{OBS}_median_reduction_pct"], atol=1e-9)
     checks = pd.DataFrame(checks, columns=["training", "guidance", "arm", "clock", "checkpoint",
                                            "metric", "recomputed_pct", "source_pct", "display_pct"])
-    idx = pd.MultiIndex.from_tuples([(a,b) for a,b,_ in keys], names=["training", "guidance"])
-    table = checks.pivot(index=["training", "guidance"], columns="metric", values="display_pct").loc[idx, METRICS]
-    return table.mask(table == 0, 0.0), checks
+    idx = pd.MultiIndex.from_frame(checks[["training", "guidance"]].drop_duplicates())
+    table = checks.pivot(index=["training", "guidance"], columns="metric", values="source_pct").loc[idx, metrics]
+    return table, checks, covariances
 
 
 def load(manuscript=None):
@@ -144,9 +207,11 @@ def load(manuscript=None):
     digest = sha256(folders["reward"] / "locked-selection.json")
     points = trajectories(scan, lock, digest)
     bins = differential(folders["reward"], lock, digest)
-    heatmap, checks = evaluation(methods, folders, lock, bins)
+    heatmap, checks, covariances = evaluation(methods, folders, lock, bins)
     if manuscript:
         printed = table_from_tex(manuscript)
-        checks["manuscript_pct"] = [printed.loc[(r.guidance, r.training), r.metric] if r.training in TRAINING
-                                    else np.nan for r in checks.itertuples()]
-    return heatmap, points, bins, checks
+        groups = {arm: group for group, spec in RUNS.items() for arm in spec[2:]}
+        checks["manuscript_pct"] = [
+            printed.loc[(groups[r.arm], r.training), r.metric] if r.training in TRAINING and r.metric in METRICS
+            else np.nan for r in checks.itertuples()]
+    return heatmap[TOP_COLUMNS], points, bins, checks, heatmap[W_GAINS + W_REDUCTIONS], covariances
