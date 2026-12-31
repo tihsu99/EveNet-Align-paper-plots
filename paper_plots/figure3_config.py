@@ -84,7 +84,7 @@ HELICITY = {
     "legend": {"columnspacing": 1.0, "handlelength": 1.4, "handletextpad": 0.4},
     "heatmap": {
         **LAYOUT["heatmap"], "training_width": 37, "margins": (80, 36, 6, 32),
-        "scale_size": (57, 4.5), "scale_bottom": 26, "show_direction": False,
+        "scale_size": (49, 4.5), "scale_bottom": 26,
         "label_pt": 7.35, "value_pt": 7.6,
         "blocks": [
             (r"Gain in $\widetilde{J}$ (%)", W_GAINS, (-60, 27), 3),
