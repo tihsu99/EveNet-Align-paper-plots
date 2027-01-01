@@ -8,15 +8,14 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.colors import LinearSegmentedColormap, ListedColormap, TwoSlopeNorm, to_rgb
+from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm, to_rgb
 from matplotlib.gridspec import GridSpec
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 from matplotlib.ticker import LogLocator, MultipleLocator, NullFormatter
 
 from config import BASE_STYLE
-from figure3_config import (BINS, HELICITY, LAYOUT, OBS, REFERENCE_LINE, REFERENCE_ROW,
-                            STEP_LABELS, STYLE, X_METRIC)
+from figure3_config import BINS, HELICITY, LAYOUT, OBS, REFERENCE_LINE, STEP_LABELS, STYLE, X_METRIC
 from figures.common import figsize, repo_path, signed
 from figures.ttbar_figure3_data import load
 
@@ -123,8 +122,9 @@ def differential(frame, bins):
     for i, label in enumerate(masses):
         top.text((i+0.5)/len(masses), 0.91, label, ha="center", va="center",
                  transform=top.transAxes, fontsize=spec["label_pt"])
-    for model in STEP_LABELS:
-        kw = dict(edges=edges, baseline=None, color=STYLE["colors"][model], lw=spec["linewidth"])
+    for model in (*STEP_LABELS, "scratch"):
+        line = spec["scratch"] if model == "scratch" else dict(color=STYLE["colors"][model], lw=spec["linewidth"])
+        kw = dict(edges=edges, baseline=None, **line)
         ratio = bins[f"ratio_{model}_to_mcnu"]
         assert ratio.between(*spec["ratio_ylim"], inclusive="neither").all()
         top.stairs(ratio, **kw)
@@ -135,9 +135,9 @@ def differential(frame, bins):
     # Table V has its own truth normalization and no paired EveNet denominator.
     assert bins.nu2flows_published.between(*spec["ratio_ylim"], inclusive="neither").all()
     top.stairs(bins.nu2flows_published, edges, baseline=None, **REFERENCE_LINE)
-    key = Line2D([], [], label=BINS["nu2flows"]["label"], **REFERENCE_LINE)
-    frame.legend(handles=[key], loc="upper right", bbox_to_anchor=(0.97, 1),
-                 borderaxespad=0, borderpad=0.35, handlelength=2.6, handletextpad=0.45,
+    keys = [Line2D([], [], **spec["scratch"]), Line2D([], [], label=BINS["nu2flows"]["label"], **REFERENCE_LINE)]
+    frame.legend(handles=keys, ncols=2, columnspacing=1.0, loc="upper right", bbox_to_anchor=(0.99, 1),
+                 borderaxespad=0, borderpad=0.35, handlelength=2.1, handletextpad=0.45,
                  fontsize=LAYOUT["heatmap"]["label_pt"])
 
 
@@ -193,22 +193,16 @@ def color_key(frame, mesh, center, values, spec):
             frame.text(pos, y, label, ha=align, va="center", fontsize=spec["scale_pt"])
 
 
-def comparison(frame, table, spec, reference=None):
+def comparison(frame, table, spec):
     width, height = frame.get_position().size * frame.figure.get_size_inches() * 72
     frame.set(xlim=(0, width), ylim=(height, 0))
     left, bottom, right, top = spec["margins"]
     groups = {name: group.droplevel("training") for name, group in table.groupby(level="training", sort=False)}
-    if reference is not None:
-        # Share the grid with the percentage rows but keep the published ratios out of both scales.
-        groups = {REFERENCE_ROW["label"]: reference.to_frame(REFERENCE_ROW["missing"]).T, **groups}
-        frame.text(left/2, height-spec["scale_bottom"], REFERENCE_ROW["key"],
-                   ha="center", va="center", fontsize=spec["scale_pt"])
     gap, pad = spec["group_gap"], spec["method_gap"]
     blocks = spec["blocks"]
     unit = (width - left - right - gap*(len(blocks)-1)) / sum(b[3] for b in blocks)
-    row_height = (height - top - bottom - pad*(len(groups)-1))/sum(map(len, groups.values()))
+    row_height = (height - top - bottom - pad*(len(groups)-1))/len(table)
     cmap = LinearSegmentedColormap.from_list("reduction", spec["colors"], N=257)
-    neutral = ListedColormap([REFERENCE_ROW["fill"]]).with_extremes(bad=REFERENCE_ROW["empty"])
     assert [metric for _, columns, _, _ in blocks for metric in columns] == list(table.columns)
     row_edges = {}
 
@@ -221,8 +215,8 @@ def comparison(frame, table, spec, reference=None):
         rows = row_edges[method] = y + np.arange(len(group)+1)*row_height
         if y > top:
             frame.hlines(rows[0]-pad/2, inset, left-inset, color=spec["rule"], lw=0.4)
-        size = spec["label_pt"] if method == REFERENCE_ROW["label"] else LAYOUT["key_pt"]
-        frame.text(tx, rows.mean(), method, ha="center", va="center", fontsize=size, weight="bold")
+        frame.text(tx, rows.mean(), method, ha="center", va="center",
+                   fontsize=LAYOUT["key_pt"], weight="bold")
         for k, name in enumerate(group.index):
             frame.text(gx, rows[k]+row_height/2, name, ha="center", va="center", fontsize=spec["label_pt"])
         y = rows[-1] + pad
@@ -243,29 +237,23 @@ def comparison(frame, table, spec, reference=None):
         norm = TwoSlopeNorm(vmin=limits[0], vcenter=0, vmax=limits[1])
         for method, rows in row_edges.items():
             values = groups[method][columns].to_numpy()
-            published = method == REFERENCE_ROW["label"]
-            frame.pcolormesh(edges, rows, values, cmap=neutral if published else cmap,
-                             norm=None if published else norm, edgecolors=spec["grid"], linewidth=0.65)
+            mesh = frame.pcolormesh(edges, rows, values, cmap=cmap, norm=norm,
+                                    edgecolors=spec["grid"], linewidth=0.65)
             for k, row in enumerate(values):
                 for cx, value in zip(centers, row):
-                    if published:
-                        label = REFERENCE_ROW["missing"] if np.isnan(value) else f"{value:.1f}×"
-                    else:
-                        label = signed(value, 1).lstrip("+")
-                    frame.text(cx, rows[k]+row_height/2, label, ha="center", va="center",
-                               fontsize=spec["value_pt"], color=spec["ink"])
+                    frame.text(cx, rows[k]+row_height/2, signed(value, 1).lstrip("+"),
+                               ha="center", va="center", fontsize=spec["value_pt"], color=spec["ink"])
         start, _, fields, _ = scales.get(limits, (x, x, [], None))
-        scales[limits] = (start, x+block_width, fields+columns, matplotlib.cm.ScalarMappable(norm, cmap))
+        scales[limits] = (start, x+block_width, fields+columns, mesh)
         x += block_width + gap
     for start, end, fields, mesh in scales.values():
         color_key(frame, mesh, (start+end)/2, table[fields].to_numpy(), spec)
 
 
-def render(out, table, points, bins, reference):
-    heights = LAYOUT["row_mm"]
-    fig = plt.figure(figsize=figsize(LAYOUT["width_mm"], sum(heights)))
+def render(out, table, points, bins):
+    fig = plt.figure(figsize=figsize(LAYOUT["width_mm"], sum(LAYOUT["row_mm"])))
     gs = GridSpec(3, 2, figure=fig, left=0, right=1, top=1, bottom=0, hspace=0,
-                  height_ratios=heights, width_ratios=LAYOUT["top_widths"],
+                  height_ratios=LAYOUT["row_mm"], width_ratios=LAYOUT["top_widths"],
                   wspace=LAYOUT["top_gap"])
     frames = {k: fig.add_subplot(s) for k, s in
               (("legend", gs[0, :]), ("a", gs[1, 0]), ("b", gs[1, 1]), ("c", gs[2, :]))}
@@ -276,7 +264,7 @@ def render(out, table, points, bins, reference):
     legend(frames["legend"])
     trajectory(frames["a"], points)
     differential(frames["b"], bins)
-    comparison(frames["c"], table, LAYOUT["heatmap"], reference)
+    comparison(frames["c"], table, LAYOUT["heatmap"])
     for ext in ("pdf", "png"):
         fig.savefig(out / f"{STEM}.{ext}")
     for key, ax in frames.items():
@@ -314,10 +302,9 @@ def main():
     args = parser.parse_args()
     out = args.output
     out.mkdir(exist_ok=True, parents=True)
-    table, points, bins, checks, w_table, covariances, reference = load(args.manuscript)
+    table, points, bins, checks, w_table, covariances = load(args.manuscript)
     points.to_csv(out / "trajectories.csv", index=False)
     bins.to_csv(out / "leading-top-bins.csv", index=False)
-    reference.to_csv(out / "nu2flows-reference.csv", index_label="metric")
     if args.manuscript:
         changed = checks.manuscript_pct.notna() & checks.manuscript_pct.ne(checks.display_pct)
         print(f"{changed.sum()} of {checks.manuscript_pct.count()} manuscript entries differ from the evaluation.")
@@ -331,7 +318,7 @@ def main():
         if source.parent != out.resolve():
             copyfile(source, out / source.name)
     with BASE_STYLE.context(), plt.rc_context(STYLE["typography"]):
-        render(out, table, points, bins, reference)
+        render(out, table, points, bins)
         render_helicity(out, w_table, covariances)
 
 

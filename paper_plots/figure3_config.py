@@ -32,26 +32,22 @@ X_METRIC = {
     "metric": "fpd", "column": "fpd_ratio", "label": "Relative FPD",
     "limits": (0.2, 11), "ticks": [0.2, 0.5, 1, 2, 5, 10],
 }
-REFERENCE_ROW = {
-    "label": r"$\nu^2$-Flows", "missing": "—",
-    "key": r"× Median ratio to $\nu$-Truth",
-    "fill": "#E3E8EA", "empty": "#F4F5F5",
-}
 LAYOUT = {
-    "width_mm": PRINT["text_mm"], "row_mm": (7, 80, 68.2),
+    "width_mm": PRINT["text_mm"], "row_mm": (7, 80, 61.5),
     "top_widths": (40, 60), "top_gap": 0.065,
     "letter_pt": PRINT["letter_pt"], "key_pt": PRINT["legend_pt"],
     # Left, bottom, right and top margins inside each export.
     "plot_margin_pt": {"a": (32, 47, 5, 16), "b": (34, 47, 6, 16)},
-    "subsets": {"a": "Selection (30%)", "b": "Evaluation (70%)", "c": "Evaluation (70%)"},
+    "subsets": {"a": "Selection", "b": "Evaluation", "c": "Evaluation"},
     "after_selection_alpha": 0.48,
     "trajectory_ylim": (-1.5, 6.9), "display_stride": 500,
     "guide": {"color": "0.73", "lw": 0.55, "zorder": 0},
     "steps": {
-        "heights": (1.64, 1), "angle": 52, "label_pt": 7.0,
+        "heights": (1.18, 1), "angle": 52, "label_pt": 7.0,
+        "scratch": {"label": "EveNet-Scratch", "color": "#7C8589", "ls": "-", "lw": 0.92},
         "xlabel": r"$p_T(t_1)$ [GeV]",
-        "ratio_ylim": (1.32, 2.79), "gain_ylim": (-1.1, 7),
-        "ratio_tick": 0.2, "gain_tick": 2,
+        "ratio_ylim": (1.32, 2.99), "gain_ylim": (-21.6, 8),
+        "ratio_tick": 0.2, "gain_tick": 5,
         "linewidth": PRINT["line_lw"], "label_offset_pt": 25.5,
     },
     "heatmap": {

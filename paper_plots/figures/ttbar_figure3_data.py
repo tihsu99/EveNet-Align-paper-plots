@@ -74,22 +74,7 @@ def trajectories(scan, lock, digest):
     return points
 
 
-def published_ratios():
-    """Read the nominal Table V row for each observable with its original truth denominator."""
-    spec = BINS["nu2flows"]
-    source = pd.read_csv(repo_path(spec["data"]))
-    rows = source[source.method == spec["method"]]
-    assert set(rows.observable) == set(BINS["observables"])
-    for obs, group in rows.groupby("observable"):
-        n = len(BINS["xlabels"][obs][1])
-        np.testing.assert_array_equal(group.bin.sort_values(), np.arange(n * len(BINS["mtt_labels"])))
-        np.testing.assert_array_equal(group.bin, n * group.mtt_bin + group.x_bin)
-    ratios = rows.relative_uncertainty_to_nu_truth
-    assert np.isfinite(ratios).all() and (ratios > 0).all()
-    return rows
-
-
-def differential(folder, lock, digest, published_bins):
+def differential(folders, lock, digest, methods):
     """Use indexed t1 on the evaluation sample and preserve the external normalization."""
     source = repo_path(BINS["data"])
     meta = json.loads(source.with_name("provenance.json").read_text())
@@ -107,21 +92,29 @@ def differential(folder, lock, digest, published_bins):
     assert d.parton_truth_count.sum() == meta["selected_events"]
     assert (d[["sigma_mc_neutrino", "sigma_pretrained"]] > 0).all().all()
     np.testing.assert_allclose(d.sigma_pretrained / d.sigma_mc_neutrino, d.ratio_pretrained_to_mcnu, rtol=1e-12)
-    bins = pd.read_csv(folder / "evaluation-bins.csv")
-    for _, model, arm, _ in RUNS.values():
+    # Both archives use dgpo_sigma for the evaluated model, including Scratch.
+    bins = pd.concat(pd.read_csv(folders[key] / "evaluation-bins.csv") for key in ("reward", "scratch"))
+    comparisons = [(model, arm, lock["winners"][arm]) for _, model, arm, _ in RUNS.values()]
+    comparisons.append((SCRATCH["arm"], SCRATCH["arm"], methods.at[SCRATCH["arm"], "epoch"]))
+    for model, arm, step in comparisons:
         rows = bins[(bins.arm == arm) & (bins.observable == OBS)].sort_values(["mass_bin", "observable_bin"])
-        assert set(rows.step) == {lock["winners"][arm]}
+        assert set(rows.step) == {step}
         np.testing.assert_array_equal(rows[["mass_bin", "observable_bin"]], d[["mtt_bin", "observable_bin"]])
         np.testing.assert_allclose(rows.epoch115_sigma, d.sigma_pretrained, rtol=1e-12)
         sigma = rows.dgpo_sigma.to_numpy()
+        assert np.isfinite(sigma).all() and (sigma > 0).all()
         d[f"sigma_{model}"] = sigma
         d[f"ratio_{model}_to_mcnu"] = sigma / d.sigma_mc_neutrino
         d[f"reduction_{model}_pct"] = 100 * (1 - sigma / d.sigma_pretrained)
+        np.testing.assert_allclose(d[f"reduction_{model}_pct"].median(),
+                                   methods.at[arm, f"unfold_{OBS}_median_reduction_pct"], atol=1e-9)
     np.testing.assert_allclose(d.sigma_hybrid, d.sigma_dgpo, rtol=1e-12)
     np.testing.assert_allclose(d.ratio_hybrid_to_mcnu, d.ratio_dgpo_to_mcnu, rtol=1e-12)
     np.testing.assert_allclose(d.reduction_hybrid_pct, d.reduction_vs_pretrained_percent, atol=1e-9)
     published = pd.read_csv(DATA / "published_TableV_pt.csv").sort_values("bin", ignore_index=True)
-    reference = published_bins[published_bins.observable == OBS].sort_values("bin")
+    spec = BINS["nu2flows"]
+    source = pd.read_csv(repo_path(spec["data"]))
+    reference = source[(source.method == spec["method"]) & (source.observable == OBS)].sort_values("bin")
     pd.testing.assert_frame_equal(published, reference.reset_index(drop=True), check_dtype=False)
     np.testing.assert_array_equal(published[["bin", "mtt_bin", "x_bin"]], d[["bin", "mtt_bin", "observable_bin"]])
     d["nu2flows_published"] = published.relative_uncertainty_to_nu_truth.to_numpy()
@@ -156,7 +149,7 @@ def helicity():
     return fit, covariances
 
 
-def evaluation(methods, folders, lock, bins):
+def evaluation(methods, folders, lock):
     """Reconcile seven independently recomputed rows with the upstream comparison table."""
     root = folders["reward"].parent
     meta = json.loads((root / "method-comparison-provenance.json").read_text())
@@ -200,9 +193,6 @@ def evaluation(methods, folders, lock, bins):
             archived = summary.at[arm, metric]
             checks.append([family, guidance, arm, clock, int(row[clock]), metric, computed[metric],
                            archived, round(archived, 1) or 0.0])
-    for _, model, arm, _ in RUNS.values():
-        np.testing.assert_allclose(bins[f"reduction_{model}_pct"].median(),
-                                   methods.loc[arm, f"unfold_{OBS}_median_reduction_pct"], atol=1e-9)
     checks = pd.DataFrame(checks, columns=["training", "guidance", "arm", "clock", "checkpoint",
                                            "metric", "recomputed_pct", "source_pct", "display_pct"])
     idx = pd.MultiIndex.from_frame(checks[["training", "guidance"]].drop_duplicates())
@@ -218,14 +208,11 @@ def load(manuscript=None):
     methods = pd.concat([reward, pidm, scratch]).set_index("arm", verify_integrity=True)
     digest = sha256(folders["reward"] / "locked-selection.json")
     points = trajectories(scan, lock, digest)
-    published = published_ratios()
-    bins = differential(folders["reward"], lock, digest, published)
-    medians = published.groupby("observable").relative_uncertainty_to_nu_truth.median()
-    reference = medians.reindex(TOP_COLUMNS).rename("median_ratio_to_nu_truth")
-    heatmap, checks, covariances = evaluation(methods, folders, lock, bins)
+    bins = differential(folders, lock, digest, methods)
+    heatmap, checks, covariances = evaluation(methods, folders, lock)
     if manuscript:
         printed = table_from_tex(manuscript)
         checks["manuscript_pct"] = [
             printed.loc[(r.guidance, r.training), r.metric] if r.training in TRAINING and r.metric in METRICS
             else np.nan for r in checks.itertuples()]
-    return heatmap[TOP_COLUMNS], points, bins, checks, heatmap[W_GAINS + W_REDUCTIONS], covariances, reference
+    return heatmap[TOP_COLUMNS], points, bins, checks, heatmap[W_GAINS + W_REDUCTIONS], covariances
