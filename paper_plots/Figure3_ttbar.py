@@ -184,6 +184,7 @@ def comparison(frame, table, spec):
     unit = (width - left - right - gap*(len(blocks)-1)) / sum(b[3] for b in blocks)
     row_height = (height - top - bottom - pad*(len(groups)-1))/len(table)
     cmap = LinearSegmentedColormap.from_list("reduction", spec["colors"], N=257)
+    cmap.set_bad(cmap(0.5))  # Match the zero color while preserving missing values.
     assert [metric for _, columns, _, _ in blocks for metric in columns] == list(table.columns)
     row_edges = {}
 
