@@ -92,30 +92,50 @@ def trajectory(frame, points):
 
 def differential(frame, bins):
     spec = LAYOUT["steps"]
-    ax = frame.inset_axes(plot_bounds(frame, LAYOUT["plot_margin_pt"]["b"]))
-    ax.set(xlim=(0, len(bins)), ylim=spec["ratio_ylim"], xlabel=spec["xlabel"],
-           ylabel=r"$\sigma_{\rm unf}/\sigma_{\rm unf}^{\rm MC\,\nu}$")
-    ax.yaxis.set_major_locator(MultipleLocator(spec["ratio_tick"]))
-    ax.yaxis.set_minor_locator(MultipleLocator(0.05))
+    x, y, w, h = plot_bounds(frame, LAYOUT["plot_margin_pt"]["b"])
+    split = h * spec["heights"][1] / sum(spec["heights"])
+    bottom = frame.inset_axes([x, y, w, split])
+    top = frame.inset_axes([x, y+split, w, h-split], sharex=bottom)
+    top.set(ylim=spec["ratio_ylim"], ylabel=r"$\sigma_{\rm unf}/\sigma_{\rm unf}^{\rm MC\,\nu}$")
+    top.yaxis.set_major_locator(MultipleLocator(spec["ratio_tick"]))
+    top.yaxis.set_minor_locator(MultipleLocator(0.05))
+    top.spines["bottom"].set_visible(False)
+    top.tick_params(axis="x", which="both", bottom=False, labelbottom=False)
     labels = BINS["xlabels"][OBS][1]
     masses = BINS["mtt_labels"]
     edges = np.arange(len(bins)+1)
-    ax.set_xticks(edges[:-1]+0.5, labels * len(masses), rotation=spec["angle"],
-                  ha="right", rotation_mode="anchor", fontsize=spec["label_pt"])
-    ax.set_xticks(edges, minor=True)
-    ax.tick_params(axis="x", which="major", length=0)
-    for edge in edges[len(labels):-1:len(labels)]:
-        ax.axvline(edge, **LAYOUT["guide"])
+    bottom.set(ylim=spec["gain_ylim"], xlim=(0, len(bins)), xlabel=spec["xlabel"], ylabel="Reduction [%]")
+    bottom.set_xticks(edges[:-1]+0.5, labels * len(masses), rotation=spec["angle"],
+                      ha="right", rotation_mode="anchor", fontsize=spec["label_pt"])
+    bottom.set_xticks(edges, minor=True)
+    bottom.tick_params(axis="x", which="minor", top=False)
+    width_pt = w * frame.get_position().width * frame.figure.get_figwidth() * 72
+    label_x = -spec["label_offset_pt"] / width_pt
+    for ax in (top, bottom):
+        ax.yaxis.set_label_coords(label_x, 0.5)
+        ax.yaxis.label.set_va("center")
+        ax.tick_params(axis="x", which="major", length=0)
+        for edge in edges[len(labels):-1:len(labels)]:
+            ax.axvline(edge, **LAYOUT["guide"])
+    bottom.yaxis.set_major_locator(MultipleLocator(spec["gain_tick"]))
+    bottom.yaxis.set_minor_locator(MultipleLocator(1))
+    bottom.axhline(0, color="0.62", lw=0.6, zorder=0)
     for i, label in enumerate(masses):
-        ax.text((i+0.5)/len(masses), 0.94, label, ha="center", va="center",
-                transform=ax.transAxes, fontsize=spec["label_pt"])
+        top.text((i+0.5)/len(masses), 0.91, label, ha="center", va="center",
+                 transform=top.transAxes, fontsize=spec["label_pt"])
     for model in (*STEP_LABELS, "scratch"):
         line = spec["scratch"] if model == "scratch" else dict(color=STYLE["colors"][model], lw=spec["linewidth"])
+        kw = dict(edges=edges, baseline=None, **line)
         ratio = bins[f"ratio_{model}_to_mcnu"]
         assert ratio.between(*spec["ratio_ylim"], inclusive="neither").all()
-        ax.stairs(ratio, edges, baseline=None, **line)
+        top.stairs(ratio, **kw)
+        if model != "pretrained":
+            gain = bins[f"reduction_{model}_pct"]
+            assert gain.between(*spec["gain_ylim"], inclusive="neither").all()
+            bottom.stairs(gain, **kw)
+    # Table V has its own truth normalization and no paired EveNet denominator.
     assert bins.nu2flows_published.between(*spec["ratio_ylim"], inclusive="neither").all()
-    ax.stairs(bins.nu2flows_published, edges, baseline=None, **REFERENCE_LINE)
+    top.stairs(bins.nu2flows_published, edges, baseline=None, **REFERENCE_LINE)
     keys = [Line2D([], [], **spec["scratch"]), Line2D([], [], label=BINS["nu2flows"]["label"], **REFERENCE_LINE)]
     frame.legend(handles=keys, ncols=2, columnspacing=1.0, loc="upper right", bbox_to_anchor=(0.99, 1),
                  borderaxespad=0, borderpad=0.35, handlelength=2.1, handletextpad=0.45,

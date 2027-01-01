@@ -12,7 +12,7 @@ python3 Figure3_ttbar.py --manuscript /path/to/main.tex --output output/figure3
 
 Both commands write the two double-column figures and tables. The optional second command compares the 60 original DGPO and PIDM cells with a historical manuscript containing the active `tab:ttbar_methods` table. See the [input notes](../../data/ttbar/figure3/README.md) for the split, projections and reference definitions.
 
-Compile the [REVTeX example](Figure3_ttbar_revtex.tex) with pdfLaTeX to see Figure 3 at the full 510 TeX points. Set `\parts` to 1 to assemble the [legend](Figure3_ttbar_legend.pdf) and panels [(a)](Figure3_ttbar_a.pdf), [(b)](Figure3_ttbar_b.pdf) and [(c)](Figure3_ttbar_c.pdf) at the same size. The historical [caption](Figure3_ttbar_caption.tex) still describes a lower panel in (b) and predates the external comparison and projected information column. The palette, markers and typography come from Figure 2. Both layouts use `figure3_config.py`.
+Compile the [REVTeX example](Figure3_ttbar_revtex.tex) with pdfLaTeX to see Figure 3 at the full 510 TeX points. Set `\parts` to 1 to assemble the [legend](Figure3_ttbar_legend.pdf) and panels [(a)](Figure3_ttbar_a.pdf), [(b)](Figure3_ttbar_b.pdf) and [(c)](Figure3_ttbar_c.pdf) at the same size. The historical [caption](Figure3_ttbar_caption.tex) predates the external comparison and projected information column. The palette, markers and typography come from Figure 2. Both layouts use `figure3_config.py`.
 
 ## Retrospective split
 
@@ -32,7 +32,7 @@ The last four columns refer to DGPO. Both medians use pT(t1). In both figures, T
 
 ## Evaluation
 
-The [pT(t1) bins](leading-top-bins.csv) in (b) use 26,789 evaluation events and SVD unfolding with kreg = 7. The single step plot compares all models to their respective MC-neutrino uncertainties. EveNet-Scratch (epoch 296) has a median ratio of 2.015, compared with 2.0 for the published curve. The median absolute binwise difference relative to the published values is 3.4%. The trajectory and bin tables retain the source key `hybrid` for the combined reward.
+The [pT(t1) bins](leading-top-bins.csv) in (b) use 26,789 evaluation events and SVD unfolding with kreg = 7. The upper step plot compares all models to their respective MC-neutrino uncertainties. The lower plot shows 100 × (1 − σ_model / σ_EveNet f.t.) for Scratch and the three DGPO variants in each of the same 16 bins. The published curve appears only in the upper plot because it lacks a matched EveNet f.t. reference. EveNet-Scratch (epoch 296) has a median ratio of 2.015, compared with 2.0 for the published curve. The median absolute binwise difference relative to the published values is 3.4%. The trajectory and bin tables retain the source key `hybrid` for the combined reward.
 
 The dashed ν²-Flows curve in (b) shows the original 16 ratios to ν-Truth from [Raine et al., Table V](https://arxiv.org/pdf/2307.02405#page=18). It provides context only. The paper describes at least two b tags and lepton pT above 15 GeV. On the [released evaluation events](https://github.com/tihsu99/EveNet-Align-paper-plots/tree/ab80cfb577dd43eacd168535ec7e685170b4d1ab/paper_plots/data/ttbar/heldout), the saved `physics_keep` mask matches at least one b tag and both leptons above 25 GeV with |η| < 2.47. Applying the published thresholds to the same 39,440 events gives 19,360 events, of which 14,478 also pass the current mask. The published per-bin ratios cannot establish a paired improvement over EveNet f.t.
 

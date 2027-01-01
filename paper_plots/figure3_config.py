@@ -43,11 +43,12 @@ LAYOUT = {
     "trajectory_ylim": (-1.5, 6.9), "display_stride": 500,
     "guide": {"color": "0.73", "lw": 0.55, "zorder": 0},
     "steps": {
-        "angle": 52, "label_pt": 7.0,
+        "heights": (1.18, 1), "angle": 52, "label_pt": 7.0,
         "scratch": {"label": "EveNet-Scratch", "color": "#7C8589", "ls": "-", "lw": 0.92},
         "xlabel": r"$p_T(t_1)$ [GeV]",
-        "ratio_ylim": (1.32, 2.84), "ratio_tick": 0.2,
-        "linewidth": PRINT["line_lw"],
+        "ratio_ylim": (1.32, 2.99), "gain_ylim": (-21.6, 8),
+        "ratio_tick": 0.2, "gain_tick": 5,
+        "linewidth": PRINT["line_lw"], "label_offset_pt": 25.5,
     },
     "heatmap": {
         "training_width": 38, "rule_inset": 2, "group_gap": 6, "method_gap": 4,
