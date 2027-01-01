@@ -24,11 +24,11 @@ The [DGPO](../../data/ttbar/ablation/reward-split-30-70/locked-selection.json) a
 
 | Guidance | DGPO step | PIDM checkpoint | Selection FPD ratio | Selection median | Evaluation median | Bins improved on evaluation |
 |---|---:|---|---:|---:|---:|---:|
-| Population | 1,300 | Step 50 | 0.361 | 0.16% | 1.92% | 14/16 |
-| Oracle | 2,900 | Epoch 21 | 5.468 | 4.57% | 4.89% | 16/16 |
+| Classifier | 1,300 | Step 50 | 0.361 | 0.16% | 1.92% | 14/16 |
+| Truth-guided | 2,900 | Epoch 21 | 5.468 | 4.57% | 4.89% | 16/16 |
 | Combined | 4,800 | Step 20 | 0.609 | 2.91% | 4.45% | 16/16 |
 
-The last four columns refer to DGPO. Both medians use pT(t1). The corresponding PIDM methods are classifier, four-momentum loss and combined.
+The last four columns refer to DGPO. Both medians use pT(t1). In both figures, Truth-guided uses the matched top-quark four-momenta from simulation. DGPO uses this information to rank candidates through its reward. PIDM adds a squared four-momentum error to the diffusion loss. Combined also uses the classifier.
 
 ## Evaluation
 

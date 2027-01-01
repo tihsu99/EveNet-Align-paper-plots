@@ -217,7 +217,6 @@ def comparison(frame, table, spec):
         frame.text(tx, rows.mean(), method, ha="center", va="center",
                    fontsize=LAYOUT["key_pt"], weight="bold")
         for k, name in enumerate(group.index):
-            name = spec["guidance_labels"].get(name, name)
             frame.text(gx, rows[k]+row_height/2, name, ha="center", va="center", fontsize=spec["label_pt"])
         y = rows[-1] + pad
 

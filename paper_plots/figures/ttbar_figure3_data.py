@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 from figure3_config import (BINS, DIST, FPD_HISTORY, HISTORY, LAYOUT, METRICS, OBS,
-                            PIDM_LABELS, RUNS, SCRATCH, SOURCE, SPLIT, TOP_COLUMNS,
+                            RUNS, SCRATCH, SOURCE, SPLIT, TOP_COLUMNS,
                             TRAINING, UNFOLD, W_GAINS, W_REDUCTIONS, X_METRIC)
 from figures.common import repo_path, sha256
 from figures.ttbar_fpd_history import load as load_fpd
@@ -167,7 +167,7 @@ def evaluation(methods, folders, lock, bins):
     fit, covariances = helicity()
     metrics = [*TOP_COLUMNS, *W_GAINS, *W_REDUCTIONS]
     checks = []
-    for family, group, arm in keys:
+    for family, guidance, arm in keys:
         row = methods.loc[arm]
         clock = "epoch" if pd.notna(row.epoch) else "policy_step"
         assert row.family == family and row[clock] == ref.loc[arm, clock]
@@ -183,7 +183,6 @@ def evaluation(methods, folders, lock, bins):
         computed.update({k: gains[k.replace("J", "f")] for k in W_GAINS})
         computed.update({k: fit.at[arm, f"{k}_reduction"] for k in W_REDUCTIONS})
         np.testing.assert_allclose([computed[m] for m in metrics], summary.loc[arm, metrics], atol=1e-8, rtol=0)
-        guidance = PIDM_LABELS[arm] if family == "PIDM" else group
         for metric in metrics:
             archived = summary.at[arm, metric]
             checks.append([family, guidance, arm, clock, int(row[clock]), metric, computed[metric],
@@ -210,8 +209,7 @@ def load(manuscript=None):
     heatmap, checks, covariances = evaluation(methods, folders, lock, bins)
     if manuscript:
         printed = table_from_tex(manuscript)
-        groups = {arm: group for group, spec in RUNS.items() for arm in spec[2:]}
         checks["manuscript_pct"] = [
-            printed.loc[(groups[r.arm], r.training), r.metric] if r.training in TRAINING and r.metric in METRICS
+            printed.loc[(r.guidance, r.training), r.metric] if r.training in TRAINING and r.metric in METRICS
             else np.nan for r in checks.itertuples()]
     return heatmap[TOP_COLUMNS], points, bins, checks, heatmap[W_GAINS + W_REDUCTIONS], covariances

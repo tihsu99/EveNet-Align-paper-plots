@@ -14,12 +14,11 @@ TOP_COLUMNS = ["fpd", *DIST, "J", *UNFOLD]
 W_GAINS = ["J0", "JL", "JR"]
 W_REDUCTIONS = ["sig0", "sigL", "sigR", "A"]
 TRAINING = ("DGPO", "PIDM")
-PIDM_LABELS = {"velocity": "Classifier", "b1": "4-momentum loss", "c2": "Combined"}
 SCRATCH = {"arm": "scratch", "label": "Scratch", "guidance": "—"}
 # Manuscript information source, color key, DGPO arm and PIDM arm. Read steps from the locks.
 RUNS = {
-    "Population": ("Classifier", "classifier", "classifier", "velocity"),
-    "Oracle": ("p4 (MC truth)", "truth", "truth", "b1"),
+    "Classifier": ("Classifier", "classifier", "classifier", "velocity"),
+    "Truth-guided": ("p4 (MC truth)", "truth", "truth", "b1"),
     "Combined": ("Classifier + p4", "hybrid", "nominal", "c2"),
 }
 STYLE = {**FIGURE2, "labels": {**FIGURE2["labels"], "pretrained": "EveNet f.t."}}
@@ -51,9 +50,8 @@ LAYOUT = {
         "linewidth": PRINT["line_lw"], "label_offset_pt": 25.5,
     },
     "heatmap": {
-        "training_width": 42, "rule_inset": 2, "group_gap": 6, "method_gap": 4,
+        "training_width": 38, "rule_inset": 2, "group_gap": 6, "method_gap": 4,
         "margins": (91, 30, 6, 32), "show_direction": True,
-        "guidance_labels": {"4-momentum loss": r"$p^\mu$ loss"},
         "heading_y": 6.5, "heading_pt": 8.1, "rule_y": 14, "column_y": 22.8,
         "value_pt": 7.7, "label_pt": 7.6, "scale_pt": 7.0,
         "scale_size": (94, 4.5), "scale_bottom": 20,
@@ -81,9 +79,9 @@ HELICITY = {
     "models": {"scratch": "scratch", "dgpo0": "pretrained", **{v[2]: v[1] for v in RUNS.values()}},
     "fill": {"dgpo0": "#D5E6E5", "nominal": "#F6F2F8"},
     "zero": {"color": "0.65", "ls": (0, (3, 2)), "lw": 0.5, "zorder": 0},
-    "legend": {"columnspacing": 1.0, "handlelength": 1.4, "handletextpad": 0.4},
+    "legend": {"columnspacing": 0.7, "handlelength": 1.4, "handletextpad": 0.4},
     "heatmap": {
-        **LAYOUT["heatmap"], "training_width": 37, "margins": (80, 36, 6, 32),
+        **LAYOUT["heatmap"], "margins": (91, 36, 6, 32),
         "scale_size": (49, 4.5), "scale_bottom": 26,
         "label_pt": 7.35, "value_pt": 7.6,
         "blocks": [
