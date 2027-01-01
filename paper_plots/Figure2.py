@@ -35,7 +35,7 @@ def model_key(fig, cfg, center, fontsize, outlined=False):
     x, y = center
     gap = 0.24 * fontsize / (72 * fig.get_figheight())
     order = cfg["coverage"]["rows"]
-    for arms, loc, dy in [(order[:2], "lower center", gap), (order[2:], "upper center", -gap)]:
+    for arms, loc, dy in [(order[2:], "lower center", gap), (order[:2], "upper center", -gap)]:
         handles = []
         for arm in arms:
             face = cfg["colors"][arm]
