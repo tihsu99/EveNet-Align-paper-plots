@@ -119,6 +119,9 @@ def differential(folders, lock, digest, methods):
     pd.testing.assert_frame_equal(published, reference.reset_index(drop=True), check_dtype=False)
     np.testing.assert_array_equal(published[["bin", "mtt_bin", "x_bin"]], d[["bin", "mtt_bin", "observable_bin"]])
     d["nu2flows_published"] = published.relative_uncertainty_to_nu_truth.to_numpy()
+    # Compare ratios to each study's own neutrino truth, not raw errors from different samples.
+    for model in ["pretrained", *(name for name, _, _ in comparisons)]:
+        d[f"reduction_{model}_vs_nu2flows_pct"] = 100 * (1 - d[f"ratio_{model}_to_mcnu"] / d.nu2flows_published)
     saved = pd.read_csv(DATA / "leading_top.csv").sort_values("bin")
     np.testing.assert_array_equal(d.bin, saved.bin)
     np.testing.assert_array_equal(d.nu2flows_published, saved.nu2flows_published)

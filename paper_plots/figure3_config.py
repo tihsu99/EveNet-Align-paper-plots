@@ -38,7 +38,7 @@ LAYOUT = {
     "top_widths": (40, 60), "top_gap": 0.065,
     "letter_pt": PRINT["letter_pt"], "key_pt": PRINT["legend_pt"],
     # Left, bottom, right and top margins inside each export.
-    "plot_margin_pt": {"a": (32, 47, 5, 16), "b": (34, 47, 6, 16)},
+    "plot_margin_pt": {"a": (32, 47, 5, 16), "b": (40, 47, 6, 16)},
     "after_selection_alpha": 0.48,
     "trajectory_ylim": (-1.5, 6.9), "display_stride": 500,
     "guide": {"color": "0.73", "lw": 0.55, "zorder": 0},
@@ -46,9 +46,10 @@ LAYOUT = {
         "heights": (1.18, 1), "angle": 52, "label_pt": 7.0,
         "scratch": {"label": "EveNet-Scratch", "color": "#7C8589", "ls": "-", "lw": 0.92},
         "xlabel": r"$p_T(t_1)$ [GeV]",
-        "ratio_ylim": (1.32, 2.99), "gain_ylim": (-21.6, 8),
+        "ratio_ylim": (1.32, 2.99), "gain_ylim": (-11, 24),
+        "gain_label": "Reduction vs\n" + r"$\nu^2$-Flows [%]",
         "ratio_tick": 0.2, "gain_tick": 5,
-        "linewidth": PRINT["line_lw"], "label_offset_pt": 25.5,
+        "linewidth": PRINT["line_lw"], "label_offset_pt": 27.5,
     },
     "heatmap": {
         "training_width": 38, "rule_inset": 2, "group_gap": 6, "method_gap": 4,

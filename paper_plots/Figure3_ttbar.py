@@ -104,7 +104,7 @@ def differential(frame, bins):
     labels = BINS["xlabels"][OBS][1]
     masses = BINS["mtt_labels"]
     edges = np.arange(len(bins)+1)
-    bottom.set(ylim=spec["gain_ylim"], xlim=(0, len(bins)), xlabel=spec["xlabel"], ylabel="Reduction [%]")
+    bottom.set(ylim=spec["gain_ylim"], xlim=(0, len(bins)), xlabel=spec["xlabel"], ylabel=spec["gain_label"])
     bottom.set_xticks(edges[:-1]+0.5, labels * len(masses), rotation=spec["angle"],
                       ha="right", rotation_mode="anchor", fontsize=spec["label_pt"])
     bottom.set_xticks(edges, minor=True)
@@ -119,7 +119,7 @@ def differential(frame, bins):
             ax.axvline(edge, **LAYOUT["guide"])
     bottom.yaxis.set_major_locator(MultipleLocator(spec["gain_tick"]))
     bottom.yaxis.set_minor_locator(MultipleLocator(1))
-    bottom.axhline(0, color="0.62", lw=0.6, zorder=0)
+    bottom.axhline(0, **REFERENCE_LINE, zorder=0)
     for i, label in enumerate(masses):
         top.text((i+0.5)/len(masses), 0.91, label, ha="center", va="center",
                  transform=top.transAxes, fontsize=spec["label_pt"])
@@ -129,11 +129,9 @@ def differential(frame, bins):
         ratio = bins[f"ratio_{model}_to_mcnu"]
         assert ratio.between(*spec["ratio_ylim"], inclusive="neither").all()
         top.stairs(ratio, **kw)
-        if model != "pretrained":
-            gain = bins[f"reduction_{model}_pct"]
-            assert gain.between(*spec["gain_ylim"], inclusive="neither").all()
-            bottom.stairs(gain, **kw)
-    # Table V has its own truth normalization and no paired EveNet denominator.
+        gain = bins[f"reduction_{model}_vs_nu2flows_pct"]
+        assert gain.between(*spec["gain_ylim"], inclusive="neither").all()
+        bottom.stairs(gain, **kw)
     assert bins.nu2flows_published.between(*spec["ratio_ylim"], inclusive="neither").all()
     top.stairs(bins.nu2flows_published, edges, baseline=None, **REFERENCE_LINE)
     keys = [Line2D([], [], **spec["scratch"]), Line2D([], [], label=BINS["nu2flows"]["label"], **REFERENCE_LINE)]
