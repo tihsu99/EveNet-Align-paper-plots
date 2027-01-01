@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from figure3_config import (BINS, DIST, FPD_HISTORY, HISTORY, LAYOUT, METRICS, OBS,
+from figure3_config import (BINS, DIST, FPD_HISTORY, HISTORY, LAYOUT, METRICS, OBS, PUBLISHED,
                             RUNS, SCRATCH, SOURCE, SPLIT, TOP_COLUMNS,
                             TRAINING, UNFOLD, W_GAINS, W_REDUCTIONS, X_METRIC)
 from figures.common import repo_path, sha256
@@ -84,8 +84,8 @@ def differential(folders, lock, digest, methods):
     assert meta["best_step"] == lock["winners"]["nominal"]
     for item in meta["inputs"].values():
         assert item in lock["predictions"]
-    d = pd.read_csv(source)
-    d = d[d.observable == OBS].sort_values("bin").reset_index(drop=True)
+    spectra = pd.read_csv(source)
+    d = spectra[spectra.observable == OBS].sort_values("bin").reset_index(drop=True)
     n = len(BINS["xlabels"][OBS][1])
     np.testing.assert_array_equal(d.bin, np.arange(n * len(BINS["mtt_labels"])))
     np.testing.assert_array_equal(d.bin, n*d.mtt_bin + d.observable_bin)
@@ -114,7 +114,8 @@ def differential(folders, lock, digest, methods):
     published = pd.read_csv(DATA / "published_TableV_pt.csv").sort_values("bin", ignore_index=True)
     spec = BINS["nu2flows"]
     source = pd.read_csv(repo_path(spec["data"]))
-    reference = source[(source.method == spec["method"]) & (source.observable == OBS)].sort_values("bin")
+    nominal = source[source.method == spec["method"]]
+    reference = nominal[nominal.observable == OBS].sort_values("bin")
     pd.testing.assert_frame_equal(published, reference.reset_index(drop=True), check_dtype=False)
     np.testing.assert_array_equal(published[["bin", "mtt_bin", "x_bin"]], d[["bin", "mtt_bin", "observable_bin"]])
     d["nu2flows_published"] = published.relative_uncertainty_to_nu_truth.to_numpy()
@@ -125,7 +126,29 @@ def differential(folders, lock, digest, methods):
     for _, model, arm, _ in RUNS.values():
         np.testing.assert_allclose(d[f"ratio_{model}_to_mcnu"], saved[arm], rtol=1e-12)
         np.testing.assert_allclose(d[f"reduction_{model}_pct"], saved[f"{arm}_reduction"], atol=1e-9)
-    return d.drop(columns=["sigma_dgpo", "ratio_dgpo_to_mcnu", "reduction_vs_pretrained_percent"])
+    d = d.drop(columns=["sigma_dgpo", "ratio_dgpo_to_mcnu", "reduction_vs_pretrained_percent"])
+    return d, published_estimates(nominal, spectra)
+
+
+def published_estimates(nominal, spectra):
+    """Compare truth-normalized ratios across studies, without pairing event samples."""
+    assert set(nominal.observable) == set(BINS["observables"])
+    keys = ["observable", "bin", "mtt_bin", "observable_bin"]
+    external = nominal.rename(columns={"x_bin": "observable_bin"})
+    comparison = external.merge(spectra, on=keys, validate="one_to_one")
+    assert len(comparison) == len(nominal)
+    for obs, group in comparison.groupby("observable"):
+        n = len(BINS["xlabels"][obs][1])
+        np.testing.assert_array_equal(group.bin.sort_values(), np.arange(n * len(BINS["mtt_labels"])))
+        np.testing.assert_array_equal(group.bin, n * group.mtt_bin + group.observable_bin)
+    published = comparison.relative_uncertainty_to_nu_truth
+    baseline = comparison.sigma_pretrained / comparison.sigma_mc_neutrino
+    np.testing.assert_allclose(baseline, comparison.ratio_pretrained_to_mcnu, rtol=1e-12)
+    assert np.isfinite([published, baseline]).all() and (published > 0).all() and (baseline > 0).all()
+    delta = 100 * (1 - published / baseline)
+    medians = delta.groupby(comparison.observable).median()
+    index = pd.MultiIndex.from_tuples([(PUBLISHED["label"], PUBLISHED["guidance"])], names=["training", "guidance"])
+    return pd.DataFrame([medians], index=index, columns=TOP_COLUMNS)
 
 
 def helicity():
@@ -208,11 +231,12 @@ def load(manuscript=None):
     methods = pd.concat([reward, pidm, scratch]).set_index("arm", verify_integrity=True)
     digest = sha256(folders["reward"] / "locked-selection.json")
     points = trajectories(scan, lock, digest)
-    bins = differential(folders, lock, digest, methods)
+    bins, published = differential(folders, lock, digest, methods)
     heatmap, checks, covariances = evaluation(methods, folders, lock)
     if manuscript:
         printed = table_from_tex(manuscript)
         checks["manuscript_pct"] = [
             printed.loc[(r.guidance, r.training), r.metric] if r.training in TRAINING and r.metric in METRICS
             else np.nan for r in checks.itertuples()]
-    return heatmap[TOP_COLUMNS], points, bins, checks, heatmap[W_GAINS + W_REDUCTIONS], covariances
+    table = pd.concat([published, heatmap[TOP_COLUMNS]])
+    return table, points, bins, checks, heatmap[W_GAINS + W_REDUCTIONS], covariances

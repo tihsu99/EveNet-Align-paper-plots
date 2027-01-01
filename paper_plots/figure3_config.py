@@ -26,6 +26,7 @@ STEP_LABELS = {
     "pretrained": STYLE["labels"]["pretrained"],
     **{spec[1]: STYLE["labels"][spec[1]] for spec in RUNS.values()},
 }
+PUBLISHED = {"label": "ν²-Flows", "guidance": "—", "key": "≈  Cross-study estimate"}
 REFERENCE_LINE = {"color": "#34383D", "ls": (0, (4, 2)), "lw": 0.9}
 OBS = "pt_t1"
 X_METRIC = {
@@ -33,22 +34,20 @@ X_METRIC = {
     "limits": (0.2, 11), "ticks": [0.2, 0.5, 1, 2, 5, 10],
 }
 LAYOUT = {
-    "width_mm": PRINT["text_mm"], "row_mm": (7, 80, 61.5),
+    "width_mm": PRINT["text_mm"], "row_mm": (7, 80, 68.2),
     "top_widths": (40, 60), "top_gap": 0.065,
     "letter_pt": PRINT["letter_pt"], "key_pt": PRINT["legend_pt"],
     # Left, bottom, right and top margins inside each export.
     "plot_margin_pt": {"a": (32, 47, 5, 16), "b": (34, 47, 6, 16)},
-    "subsets": {"a": "Selection", "b": "Evaluation", "c": "Evaluation"},
     "after_selection_alpha": 0.48,
     "trajectory_ylim": (-1.5, 6.9), "display_stride": 500,
     "guide": {"color": "0.73", "lw": 0.55, "zorder": 0},
     "steps": {
-        "heights": (1.18, 1), "angle": 52, "label_pt": 7.0,
+        "angle": 52, "label_pt": 7.0,
         "scratch": {"label": "EveNet-Scratch", "color": "#7C8589", "ls": "-", "lw": 0.92},
         "xlabel": r"$p_T(t_1)$ [GeV]",
-        "ratio_ylim": (1.32, 2.99), "gain_ylim": (-21.6, 8),
-        "ratio_tick": 0.2, "gain_tick": 5,
-        "linewidth": PRINT["line_lw"], "label_offset_pt": 25.5,
+        "ratio_ylim": (1.32, 2.84), "ratio_tick": 0.2,
+        "linewidth": PRINT["line_lw"],
     },
     "heatmap": {
         "training_width": 38, "rule_inset": 2, "group_gap": 6, "method_gap": 4,

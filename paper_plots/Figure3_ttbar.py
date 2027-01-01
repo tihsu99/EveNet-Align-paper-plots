@@ -15,7 +15,7 @@ from matplotlib.patches import Patch
 from matplotlib.ticker import LogLocator, MultipleLocator, NullFormatter
 
 from config import BASE_STYLE
-from figure3_config import BINS, HELICITY, LAYOUT, OBS, REFERENCE_LINE, STEP_LABELS, STYLE, X_METRIC
+from figure3_config import BINS, HELICITY, LAYOUT, OBS, PUBLISHED, REFERENCE_LINE, STEP_LABELS, STYLE, X_METRIC
 from figures.common import figsize, repo_path, signed
 from figures.ttbar_figure3_data import load
 
@@ -42,12 +42,13 @@ def plot_bounds(frame, margins):
     return left/width, bottom/height, 1-(left+right)/width, 1-(bottom+top)/height
 
 
-def letter(frame, code, title):
+def letter(frame, code, title=None):
     frame.annotate(f"({code})", (0, 1), xycoords="axes fraction", xytext=(1.5, -2.7),
                    textcoords="offset points", ha="left", va="top", weight="bold",
                    fontsize=LAYOUT["letter_pt"])
-    frame.annotate(title, (0, 1), xycoords="axes fraction", xytext=(20, -3.3),
-                   textcoords="offset points", ha="left", va="top", fontsize=LAYOUT["heatmap"]["label_pt"])
+    if title:
+        frame.annotate(title, (0, 1), xycoords="axes fraction", xytext=(20, -3.3),
+                       textcoords="offset points", ha="left", va="top", fontsize=LAYOUT["heatmap"]["label_pt"])
 
 
 def trajectory(frame, points):
@@ -91,50 +92,30 @@ def trajectory(frame, points):
 
 def differential(frame, bins):
     spec = LAYOUT["steps"]
-    x, y, w, h = plot_bounds(frame, LAYOUT["plot_margin_pt"]["b"])
-    split = h * spec["heights"][1] / sum(spec["heights"])
-    bottom = frame.inset_axes([x, y, w, split])
-    top = frame.inset_axes([x, y+split, w, h-split], sharex=bottom)
-    top.set(ylim=spec["ratio_ylim"], ylabel=r"$\sigma_{\rm unf}/\sigma_{\rm unf}^{\rm MC\,\nu}$")
-    top.yaxis.set_major_locator(MultipleLocator(spec["ratio_tick"]))
-    top.yaxis.set_minor_locator(MultipleLocator(0.05))
-    top.spines["bottom"].set_visible(False)
-    top.tick_params(axis="x", which="both", bottom=False, labelbottom=False)
+    ax = frame.inset_axes(plot_bounds(frame, LAYOUT["plot_margin_pt"]["b"]))
+    ax.set(xlim=(0, len(bins)), ylim=spec["ratio_ylim"], xlabel=spec["xlabel"],
+           ylabel=r"$\sigma_{\rm unf}/\sigma_{\rm unf}^{\rm MC\,\nu}$")
+    ax.yaxis.set_major_locator(MultipleLocator(spec["ratio_tick"]))
+    ax.yaxis.set_minor_locator(MultipleLocator(0.05))
     labels = BINS["xlabels"][OBS][1]
     masses = BINS["mtt_labels"]
     edges = np.arange(len(bins)+1)
-    bottom.set(ylim=spec["gain_ylim"], xlim=(0, len(bins)), xlabel=spec["xlabel"], ylabel="Reduction [%]")
-    bottom.set_xticks(edges[:-1]+0.5, labels * len(masses), rotation=spec["angle"],
-                      ha="right", rotation_mode="anchor", fontsize=spec["label_pt"])
-    bottom.set_xticks(edges, minor=True)
-    bottom.tick_params(axis="x", which="minor", top=False)
-    width_pt = w * frame.get_position().width * frame.figure.get_figwidth() * 72
-    label_x = -spec["label_offset_pt"] / width_pt
-    for ax in (top, bottom):
-        ax.yaxis.set_label_coords(label_x, 0.5)
-        ax.yaxis.label.set_va("center")
-        ax.tick_params(axis="x", which="major", length=0)
-        for edge in edges[len(labels):-1:len(labels)]:
-            ax.axvline(edge, **LAYOUT["guide"])
-    bottom.yaxis.set_major_locator(MultipleLocator(spec["gain_tick"]))
-    bottom.yaxis.set_minor_locator(MultipleLocator(1))
-    bottom.axhline(0, color="0.62", lw=0.6, zorder=0)
+    ax.set_xticks(edges[:-1]+0.5, labels * len(masses), rotation=spec["angle"],
+                  ha="right", rotation_mode="anchor", fontsize=spec["label_pt"])
+    ax.set_xticks(edges, minor=True)
+    ax.tick_params(axis="x", which="major", length=0)
+    for edge in edges[len(labels):-1:len(labels)]:
+        ax.axvline(edge, **LAYOUT["guide"])
     for i, label in enumerate(masses):
-        top.text((i+0.5)/len(masses), 0.91, label, ha="center", va="center",
-                 transform=top.transAxes, fontsize=spec["label_pt"])
+        ax.text((i+0.5)/len(masses), 0.94, label, ha="center", va="center",
+                transform=ax.transAxes, fontsize=spec["label_pt"])
     for model in (*STEP_LABELS, "scratch"):
         line = spec["scratch"] if model == "scratch" else dict(color=STYLE["colors"][model], lw=spec["linewidth"])
-        kw = dict(edges=edges, baseline=None, **line)
         ratio = bins[f"ratio_{model}_to_mcnu"]
         assert ratio.between(*spec["ratio_ylim"], inclusive="neither").all()
-        top.stairs(ratio, **kw)
-        if model != "pretrained":
-            gain = bins[f"reduction_{model}_pct"]
-            assert gain.between(*spec["gain_ylim"], inclusive="neither").all()
-            bottom.stairs(gain, **kw)
-    # Table V has its own truth normalization and no paired EveNet denominator.
+        ax.stairs(ratio, edges, baseline=None, **line)
     assert bins.nu2flows_published.between(*spec["ratio_ylim"], inclusive="neither").all()
-    top.stairs(bins.nu2flows_published, edges, baseline=None, **REFERENCE_LINE)
+    ax.stairs(bins.nu2flows_published, edges, baseline=None, **REFERENCE_LINE)
     keys = [Line2D([], [], **spec["scratch"]), Line2D([], [], label=BINS["nu2flows"]["label"], **REFERENCE_LINE)]
     frame.legend(handles=keys, ncols=2, columnspacing=1.0, loc="upper right", bbox_to_anchor=(0.99, 1),
                  borderaxespad=0, borderpad=0.35, handlelength=2.1, handletextpad=0.45,
@@ -184,8 +165,8 @@ def color_key(frame, mesh, center, values, spec):
     cb.outline.set_linewidth(0.35)
     cb.outline.set_edgecolor(spec["rule"])
     lo, hi = mesh.get_clim()
-    labels = [("≤" if values.min() < lo else "") + f"−{abs(lo):g}", "0",
-              ("≥" if values.max() > hi else "") + f"{hi:g}"]
+    labels = [("≤" if np.nanmin(values) < lo else "") + f"−{abs(lo):g}", "0",
+              ("≥" if np.nanmax(values) > hi else "") + f"{hi:g}"]
     cb.set_ticks([lo, 0, hi], labels=labels)
     bar.tick_params(which="both", length=0, pad=2.4, labelsize=spec["scale_pt"])
     if spec["show_direction"]:
@@ -205,6 +186,9 @@ def comparison(frame, table, spec):
     cmap = LinearSegmentedColormap.from_list("reduction", spec["colors"], N=257)
     assert [metric for _, columns, _, _ in blocks for metric in columns] == list(table.columns)
     row_edges = {}
+    if PUBLISHED["label"] in groups:
+        frame.text(left/2, height-spec["scale_bottom"], PUBLISHED["key"],
+                   ha="center", va="center", fontsize=spec["scale_pt"])
 
     split, inset = spec["training_width"], spec["rule_inset"]
     tx, gx = split/2, (split+left)/2
@@ -215,8 +199,8 @@ def comparison(frame, table, spec):
         rows = row_edges[method] = y + np.arange(len(group)+1)*row_height
         if y > top:
             frame.hlines(rows[0]-pad/2, inset, left-inset, color=spec["rule"], lw=0.4)
-        frame.text(tx, rows.mean(), method, ha="center", va="center",
-                   fontsize=LAYOUT["key_pt"], weight="bold")
+        size = spec["label_pt"] if method == PUBLISHED["label"] else LAYOUT["key_pt"]
+        frame.text(tx, rows.mean(), method, ha="center", va="center", fontsize=size, weight="bold")
         for k, name in enumerate(group.index):
             frame.text(gx, rows[k]+row_height/2, name, ha="center", va="center", fontsize=spec["label_pt"])
         y = rows[-1] + pad
@@ -241,7 +225,10 @@ def comparison(frame, table, spec):
                                     edgecolors=spec["grid"], linewidth=0.65)
             for k, row in enumerate(values):
                 for cx, value in zip(centers, row):
-                    frame.text(cx, rows[k]+row_height/2, signed(value, 1).lstrip("+"),
+                    label = "—" if np.isnan(value) else signed(value, 1).lstrip("+")
+                    if method == PUBLISHED["label"] and np.isfinite(value):
+                        label = "≈" + label
+                    frame.text(cx, rows[k]+row_height/2, label,
                                ha="center", va="center", fontsize=spec["value_pt"], color=spec["ink"])
         start, _, fields, _ = scales.get(limits, (x, x, [], None))
         scales[limits] = (start, x+block_width, fields+columns, mesh)
@@ -260,7 +247,7 @@ def render(out, table, points, bins):
     for name, ax in frames.items():
         ax.set_axis_off()
         if name != "legend":
-            letter(ax, name, LAYOUT["subsets"][name])
+            letter(ax, name)
     legend(frames["legend"])
     trajectory(frames["a"], points)
     differential(frames["b"], bins)
