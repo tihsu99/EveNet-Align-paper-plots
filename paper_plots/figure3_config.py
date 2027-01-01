@@ -29,6 +29,7 @@ STEP_LABELS = {
 PUBLISHED = {"label": "ν²-Flows", "guidance": "—"}
 REFERENCE_LINE = {"color": "#34383D", "ls": (0, (4, 2)), "lw": 0.9}
 OBS = "pt_t1"
+TOP_PT_LABELS = {"pt_t1": r"$p_T(t)$", "pt_t2": r"$p_T(\bar{t})$"}
 X_METRIC = {
     "metric": "fpd", "column": "fpd_ratio", "label": "Relative FPD",
     "limits": (0.2, 11), "ticks": [0.2, 0.5, 1, 2, 5, 10],
@@ -45,7 +46,7 @@ LAYOUT = {
     "steps": {
         "heights": (1.18, 1), "angle": 52, "label_pt": 7.0,
         "scratch": {"label": "EveNet-Scratch", "color": "#7C8589", "ls": "-", "lw": 0.92},
-        "xlabel": r"$p_T(t_1)$ [GeV]",
+        "xlabel": f"{TOP_PT_LABELS[OBS]} [GeV]",
         "ratio_ylim": (1.32, 2.99), "gain_ylim": (-11, 24),
         "gain_label": "Reduction vs\n" + r"$\nu^2$-Flows [%]",
         "ratio_tick": 0.2, "gain_tick": 5,
@@ -68,7 +69,7 @@ LAYOUT = {
         "labels": {
             "fpd": "FPD", "nu_pt": r"$W_1(p_T^\nu)$", "nu_eta": r"$W_1(\eta^\nu)$",
             "nu_phi": r"$W_1(\phi^\nu)$", "top_mass": r"$W_1(m_t)$",
-            "J": r"$\widetilde{J}$", "pt_t1": r"$p_T(t_1)$", "pt_t2": r"$p_T(t_2)$",
+            "J": r"$\widetilde{J}$", **TOP_PT_LABELS,
             "pt_tt": r"$p_T(t\bar{t})$", "y_tt": r"$y(t\bar{t})$", "dphi_ll": r"$|\Delta\phi_{\ell\ell}|/\pi$",
         },
     },
