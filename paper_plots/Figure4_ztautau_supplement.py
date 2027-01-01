@@ -19,7 +19,7 @@ from config import BASE_STYLE
 from figure4_supplement_config import (BIAS, CORRELATIONS, INJECTIONS, LAYOUT, MARKERS, OBSERVABLES,
                             OVERLAP, PRINT, RUNS, STYLE)
 from figures.common import figsize, repo_path, signed
-from figures.ztautau_supplement_data import holdout, load, polarization
+from figures.ztautau_supplement_data import load, polarization
 from styles.style import MM, tau_label
 
 STEM = "Figure4_ztautau"
@@ -66,7 +66,7 @@ def precision(frame, overview, result):
     spec = LAYOUT["a"]
     ax = frame.inset_axes(plot_area(frame, "a"), transform=frame.transData)
     ax.set(xlim=spec["xlim"], ylim=spec["ylim"], xlabel=r"Policy updates [$10^3$]",
-           ylabel="Uncertainty reduction [%]")
+           ylabel=LAYOUT["gain_label"])
     ticks(ax.xaxis, *spec["xticks"])
     ticks(ax.yaxis, *spec["yticks"])
     ax.axhline(0, **LAYOUT["guide"])
@@ -248,7 +248,7 @@ def correlations(frame, history, result):
                 fontsize=spec["annotation_pt"])
     size = STYLE["typography"]["axes.labelsize"]
     frame.text(x+w/2, LAYOUT["xlabel_y"], r"Policy updates [$10^3$]", ha="center", va="bottom", fontsize=size)
-    frame.text(x-26, y+h/2, "Uncertainty reduction [%]", rotation=90, ha="center", va="center", fontsize=size)
+    frame.text(x-26, y+h/2, LAYOUT["gain_label"], rotation=90, ha="center", va="center", fontsize=size)
 
 
 def render(out, overview, shapes, metrics, history, result, variant="main"):
@@ -314,17 +314,17 @@ def main():
     parser.add_argument("--output", type=Path, default=repo_path("output/figure4/supplement"))
     out = parser.parse_args().output
     out.mkdir(exist_ok=True, parents=True)
-    points, fits, history, overview = load()
-    result = holdout(history)
-    result.to_frame().T.astype({"step": int, "events": int}).to_csv(out / "holdout.csv", index=False)
-    overview.to_csv(out / "precision-overview.csv")
+    points, fits, reductions, history, overview, result = load()
+    result.to_frame().T.astype({"step": int, "events": int}).to_csv(out / "holdout-stat-gains.csv", index=False)
+    overview.to_csv(out / "stat-gain-overview.csv")
     shapes, metrics, validation = polarization()
     shapes.to_csv(out / "polarization-bins.csv")
     metrics.to_csv(out / "polarization-metrics.csv")
     (out / "polarization-summary.json").write_text(json.dumps(validation, indent=2) + "\n")
     points.to_csv(out / "concurrence.csv")
     fits.to_csv(out / "injections.csv", index=False)
-    history.to_csv(out / "spin-reductions.csv")
+    reductions.to_csv(out / "spin-reductions.csv")
+    history.to_csv(out / "spin-stat-gains.csv")
     for source in repo_path("manuscript/figure4/supplement").glob("*.tex"):
         if source.parent != out.resolve():
             copyfile(source, out / source.name)

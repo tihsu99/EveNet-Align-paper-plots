@@ -51,7 +51,7 @@ FIGURES = {
         "data": "data/ttbar/ablation/reward-split-30-70",
         "out": "ttbar/Unfolded_Uncertainty/reward_ablation_split_30_70",
         "stem": "ttbar-reward-ablation-70pct",
-        "rows": [("nominal", "Combined"), ("truth", "Truth-guided"), ("classifier", "Classifier")],
+        "rows": [("nominal", "Combined"), ("truth", "Truth-matching"), ("classifier", "Classifier")],
         "width_mm": 180, "height_mm": 42,
         "color_cap": {"distribution": 100.0, "unfolding": 6.0},
     },
@@ -172,7 +172,7 @@ _TOY_COMMON = {
                    "truth": "dgpo_truth", "hybrid": "dgpo_hybrid"},
     # Short labels for compact rows. Figure 2 uses the full DGPO legend.
     "labels": {"target": "Exact Posterior", "pretrained": "Diffusion", "classifier": "Classifier",
-               "truth": "Truth-guided", "hybrid": "Combined"},
+               "truth": "Truth-matching", "hybrid": "Combined"},
     "linestyles": {"target": "--", "pretrained": "-", "classifier": "-", "truth": "-", "hybrid": "-"},
     # Okabe-Ito hues at full strength (user, 2026-12-10: event-level and combined were too close as two blues).
     # Checked under simulated deutan/protan/tritan (CAM02-UCS): event-level vs combined >= 49; weakest pair
@@ -381,7 +381,7 @@ FIGURES["tau_ablation"] = {
     "out": "Ztautau/Spin_Correlation/ablation",
     "data": "data/ztautau/ablation",
     "models": {"EveNet287": ("EveNet f.t.", "#3a8d8a", "o"),
-               "Oracle3000": ("Truth-guided reward", "#c25b22", "^"),
+               "Oracle3000": ("Truth-matching reward", "#c25b22", "^"),
                "DGPO7500": ("Combined reward", "#7d5a8c", "D")},
     "offsets": {
         "width_mm": 180, "height_mm": 114, "unit": "mrad", "log_y": False,

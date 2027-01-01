@@ -11,7 +11,7 @@ from figures.ttbar_ablation import DIST_OBS, render_scorecard
 from figures.ttbar_reward_ablation import load, medians, OBS, SCORE
 from styles.style import BASE_COLORS, METHOD_PRETTY
 
-LABELS = {'b1': 'PIDM (truth-guided)', 'c2': METHOD_PRETTY['pidm_hybrid'],
+LABELS = {'b1': 'PIDM (truth-matching)', 'c2': METHOD_PRETTY['pidm_hybrid'],
           'velocity': METHOD_PRETTY['pidm_classifier'], 'scratch': 'Scratch'}
 GRIDS = {'b1':range(1,38),'velocity':range(10,61,10),'c2':range(10,71,10)}
 

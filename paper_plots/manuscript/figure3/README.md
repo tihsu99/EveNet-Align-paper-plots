@@ -1,7 +1,7 @@
 # Dileptonic top-quark pairs
 
 - Figure 3, reconstruction and unfolding · [PDF](Figure3_ttbar.pdf) · [PNG](Figure3_ttbar.png) · [Heatmap](heatmap.csv)
-- W helicity measurements · [PDF](Figure_ttbar_Whelicity.pdf) · [PNG](Figure_ttbar_Whelicity.png) · [Heatmap](W_helicity_heatmap.csv)
+- W helicity measurements · [PDF](Figure_ttbar_Whelicity.pdf) · [PDF with 68% CL in the title](Figure_ttbar_Whelicity_CL.pdf) · [PNG](Figure_ttbar_Whelicity.png) · [Heatmap](W_helicity_heatmap.csv)
 
 Run from `paper_plots` with the packages in `requirements.txt`.
 
@@ -12,7 +12,7 @@ python3 Figure3_ttbar.py --manuscript /path/to/main.tex --output output/figure3
 
 Both commands write the two double-column figures and tables. The optional second command compares the 60 original DGPO and PIDM cells with a historical manuscript containing the active `tab:ttbar_methods` table. See the [input notes](../../data/ttbar/figure3/README.md) for the split, projections and reference definitions.
 
-Compile the [REVTeX example](Figure3_ttbar_revtex.tex) with pdfLaTeX to see Figure 3 at the full 510 TeX points. Set `\parts` to 1 to assemble the [legend](Figure3_ttbar_legend.pdf) and panels [(a)](Figure3_ttbar_a.pdf), [(b)](Figure3_ttbar_b.pdf) and [(c)](Figure3_ttbar_c.pdf) at the same size. The historical [caption](Figure3_ttbar_caption.tex) predates the external comparison and projected information column. The palette, markers and typography come from Figure 2. Both layouts use `figure3_config.py`.
+Compile the [REVTeX example](Figure3_ttbar_revtex.tex) with pdfLaTeX to see Figure 3 at the full 510 TeX points. Set `\parts` to 1 to assemble the [legend](Figure3_ttbar_legend.pdf) and panels [(a)](Figure3_ttbar_a.pdf), [(b)](Figure3_ttbar_b.pdf) and [(c)](Figure3_ttbar_c.pdf) at the same size. The [caption](Figure3_ttbar_caption.tex) distinguishes the published reference in (b) from the EveNet reference in (c). The palette, markers and typography come from Figure 2. Both layouts use `figure3_config.py`.
 
 ## Retrospective split
 
@@ -25,10 +25,10 @@ The [DGPO](../../data/ttbar/ablation/reward-split-30-70/locked-selection.json) a
 | Guidance | DGPO step | PIDM checkpoint | Selection FPD ratio | Selection median | Evaluation median | Bins improved on evaluation |
 |---|---:|---|---:|---:|---:|---:|
 | Classifier | 1,300 | Step 50 | 0.361 | 0.16% | 1.92% | 14/16 |
-| Truth-guided | 2,900 | Epoch 21 | 5.468 | 4.57% | 4.89% | 16/16 |
+| Truth-matching | 2,900 | Epoch 21 | 5.468 | 4.57% | 4.89% | 16/16 |
 | Combined | 4,800 | Step 20 | 0.609 | 2.91% | 4.45% | 16/16 |
 
-The last four columns refer to DGPO. Both medians use pT(t). In both figures, Truth-guided uses the matched top-quark four-momenta from simulation. DGPO uses this information to rank candidates through its reward. PIDM adds a squared four-momentum error to the diffusion loss. Combined also uses the classifier.
+The last four columns refer to DGPO. Both medians use pT(t). In both figures, Truth-matching uses the matched top-quark four-momenta from simulation. DGPO uses this information to rank candidates through its reward. PIDM adds a squared four-momentum error to the diffusion loss. Combined also uses the classifier.
 
 ## Evaluation
 
@@ -46,4 +46,4 @@ The three legacy files with `_flat` in their names retain the measurements from 
 
 ## W helicity
 
-The contours use the [calibrated covariance matrices](../../data/ttbar/figure3/W_fit_10k.csv) in (fL, fR) and the joint 68.3% Gaussian radius squared, −2 log(1 − 0.683). Both coordinates are displayed in units of 10⁻². The three uncertainties follow from f0 = 1 − fL − fR. The area reduction is 100 × [1 − √(det C / det Cref)]. All seven rows use the same matched references as Figure 3. The color limits are [−60, 27]% for projected gains and [−80, 14]% for uncertainty and area reductions.
+The contours show joint 68% confidence level (CL) regions for fL and fR under the Gaussian approximation. They use the [calibrated covariance matrices](../../data/ttbar/figure3/W_fit_10k.csv) in (fL, fR) and the squared Gaussian radius −2 log(1 − 0.68). Set `HELICITY["show_level"]` to `True` to include “68% CL” in the title. Both coordinates are displayed in units of 10⁻². The three uncertainties follow from f0 = 1 − fL − fR. The area reduction is 100 × [1 − √(det C / det Cref)]. All seven rows use the same matched references as Figure 3. The color limits are [−60, 27]% for projected gains and [−80, 14]% for uncertainty and area reductions.

@@ -18,7 +18,7 @@ SCRATCH = {"arm": "scratch", "label": "Scratch", "guidance": "—"}
 # Manuscript information source, color key, DGPO arm and PIDM arm. Read steps from the locks.
 RUNS = {
     "Classifier": ("Classifier", "classifier", "classifier", "velocity"),
-    "Truth-guided": ("p4 (MC truth)", "truth", "truth", "b1"),
+    "Truth-matching": ("p4 (MC truth)", "truth", "truth", "b1"),
     "Combined": ("Classifier + p4", "hybrid", "nominal", "c2"),
 }
 STYLE = {**FIGURE2, "labels": {**FIGURE2["labels"], "pretrained": "EveNet f.t."}}
@@ -54,7 +54,7 @@ LAYOUT = {
     },
     "heatmap": {
         "training_width": 38, "rule_inset": 2, "group_gap": 6, "method_gap": 4,
-        "margins": (91, 30, 6, 32), "show_direction": True,
+        "margins": (103, 30, 6, 32), "show_direction": True,
         "heading_y": 6.5, "heading_pt": 8.1, "rule_y": 14, "column_y": 22.8,
         "value_pt": 7.7, "label_pt": 7.6, "scale_pt": 7.0,
         "scale_size": (94, 4.5), "scale_bottom": 20,
@@ -78,14 +78,14 @@ LAYOUT = {
 HELICITY = {
     "stem": "Figure_ttbar_Whelicity", "height_mm": 204 * 25.4 / 72,
     "widths": (40, 60), "gap": 0.01, "margins": (36, 26, 22, 18),
-    "level": 0.683, "limits": (1.60, 1.57), "major": 0.5, "minor": 0.1,
+    "level": 0.68, "show_level": False, "limits": (1.60, 1.57), "major": 0.5, "minor": 0.1,
     "models": {"scratch": "scratch", "dgpo0": "pretrained", **{v[2]: v[1] for v in RUNS.values()}},
     "fill": {"dgpo0": "#D5E6E5", "nominal": "#F6F2F8"},
     "zero": {"color": "0.65", "ls": (0, (3, 2)), "lw": 0.5, "zorder": 0},
-    "legend": {"columnspacing": 0.7, "handlelength": 1.4, "handletextpad": 0.4},
+    "legend": {"columnspacing": 0.6, "handlelength": 1.22, "handletextpad": 0.4},
     "heatmap": {
-        **LAYOUT["heatmap"], "margins": (91, 36, 6, 32),
-        "scale_size": (49, 4.5), "scale_bottom": 26,
+        **LAYOUT["heatmap"], "margins": (LAYOUT["heatmap"]["margins"][0], 36, 6, 32),
+        "scale_size": (41, 4.5), "scale_bottom": 26,
         "label_pt": 7.35, "value_pt": 7.6,
         "blocks": [
             (r"Gain in $\widetilde{J}$ (%)", W_GAINS, (-60, 27), 3),

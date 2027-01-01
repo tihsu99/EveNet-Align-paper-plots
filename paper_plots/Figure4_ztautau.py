@@ -208,12 +208,16 @@ def overlay(ax, x, table, labels, layout):
     offsets = np.linspace(-layout["offset"], layout["offset"], len(spec["arms"]))
     for (method, (outline, fill)), dx in zip(spec["arms"].items(), offsets):
         row = table.loc[method].loc[labels]
-        check_bounds(row.raw, 0, ax.get_ylim())
-        check_bounds(row.adjusted, row.se, ax.get_ylim())
-        ax.bar(x+dx, row.raw, layout["width"], facecolor=soften(outline, spec["tint"]),
+        raw = row.stat_gain_raw_pct
+        calibrated = row.stat_gain_calibrated_pct
+        errors = np.array([calibrated - row.stat_gain_low_pct, row.stat_gain_high_pct - calibrated])
+        check_bounds(raw, 0, ax.get_ylim())
+        check_bounds(row.stat_gain_low_pct, 0, ax.get_ylim())
+        check_bounds(row.stat_gain_high_pct, 0, ax.get_ylim())
+        ax.bar(x+dx, raw, layout["width"], facecolor=soften(outline, spec["tint"]),
                edgecolor=outline, hatch=spec["hatch"], lw=spec["outline_lw"])
-        ax.bar(x+dx, row.adjusted, layout["width"]*spec["inner_fraction"], color=fill, linewidth=0,
-               yerr=row.se, capsize=spec["cap_pt"], ecolor=spec["error_color"],
+        ax.bar(x+dx, calibrated, layout["width"]*spec["inner_fraction"], color=fill, linewidth=0,
+               yerr=errors, capsize=spec["cap_pt"], ecolor=spec["error_color"],
                error_kw={"elinewidth": spec["error_lw"], "capthick": spec["error_lw"]})
 
 

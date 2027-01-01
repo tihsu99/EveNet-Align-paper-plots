@@ -34,6 +34,14 @@ def select_steps(steps, stride: int, include_last: bool) -> list[int]:
     return chosen
 
 
+def equivalent_stat_gain(reduction_pct):
+    """Convert a relative SD reduction to equivalent event-count gain under 1/sqrt(N) scaling."""
+    ratio = 1 - reduction_pct / 100
+    if not np.all(np.isfinite(ratio) & (ratio > 0)):
+        raise ValueError("Expected finite, positive ratios of standard deviations")
+    return 100 * (ratio**-2 - 1)
+
+
 def annotate_final(ax, value: float, *, loc: str = "upper left") -> None:
     """One line with the final improvement, e.g. '+4.2%' (handoff rule for training histories)."""
     x, ha = (0.03, "left") if "left" in loc else (0.97, "right")

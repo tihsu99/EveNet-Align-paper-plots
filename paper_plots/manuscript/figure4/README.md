@@ -12,15 +12,15 @@ pdflatex Figure4_pull_appendix_revtex.tex
 pdflatex -jobname=rewards '\def\showoracle{}\input{Figure4_ztautau_revtex.tex}'
 ```
 
-Both figures span 510 TeX points. The main figure compares fine-tuned EveNet (epoch 287), truth-guided reward (3,000 steps) and combined reward (7,500 steps). The [pull appendix](Figure4_pull_appendix.pdf) has its own [600 dpi PNG](Figure4_pull_appendix.png), [caption](Figure4_pull_appendix_caption.tex) and [REVTeX example](Figure4_pull_appendix_revtex.tex).
+Both figures span 510 TeX points. The main figure compares fine-tuned EveNet (epoch 287), truth-matching reward (3,000 steps) and combined reward (7,500 steps). The [pull appendix](Figure4_pull_appendix.pdf) has its own [600 dpi PNG](Figure4_pull_appendix.png), [caption](Figure4_pull_appendix_caption.tex) and [REVTeX example](Figure4_pull_appendix_revtex.tex).
 
-In the main example, set `\parts` to 1 to stack the [legend](Figure4_ztautau_legend.pdf), [(a)](Figure4_ztautau_a.pdf), [(b)](Figure4_ztautau_b.pdf) and [(c)](Figure4_ztautau_c.pdf) without gaps. The default layout aligns coverage and precision by coefficient. Define `\showoracle` to replace the two lower panels with [labeled coverage](Figure4_ztautau_rewards_b.pdf) and [group means](Figure4_ztautau_rewards_c.pdf). Both layouts include the truth-guided model.
+In the main example, set `\parts` to 1 to stack the [legend](Figure4_ztautau_legend.pdf), [(a)](Figure4_ztautau_a.pdf), [(b)](Figure4_ztautau_b.pdf) and [(c)](Figure4_ztautau_c.pdf) without gaps. The default layout aligns coverage and precision by coefficient. Define `\showoracle` to replace the two lower panels with [labeled coverage](Figure4_ztautau_rewards_b.pdf) and [group means](Figure4_ztautau_rewards_c.pdf). Both layouts include the truth-matching model.
 
 The [layout settings](../../figure4_config.py) keep the two halves of each response cell at 37 points each. The coverage and precision axes are 62 and 80 points tall with a 7-point gap. The space above coverage accounts for the 6-point vertical repeat of the diagonal hatching. This keeps the hatch origins aligned in the combined and individual PDFs.
 
 ## Frozen inputs
 
-The [three-model study](../../data/ztautau/ablation/README.md) from [YirenNTU 2bae116](https://github.com/YirenNTU/EveNet-Align-paper-plots/commit/2bae116c52b493f5e1649a0bb0318dfe554d8b6c) uses the same draws from 625,055 held-out events. [Figure 4](../../figures/ztautau_figure4_data.py) checks the [manifest](../../data/ztautau/ablation/provenance.json), table hashes, checkpoints, sample sizes and weighted validation fits. The [shared loader](../../figures/tau_reward_validation.py) verifies the calibration transformations and recomputes both sets of reductions from the toy standard deviations. The original [two-model study](../../data/ztautau/validation/README.md) provides an additional check on EveNet and combined-reward results. The different training lengths limit the interpretation of differences between rewards.
+The [three-model study](../../data/ztautau/ablation/README.md) from [YirenNTU 2bae116](https://github.com/YirenNTU/EveNet-Align-paper-plots/commit/2bae116c52b493f5e1649a0bb0318dfe554d8b6c) uses the same draws from 625,055 held-out events. [Figure 4](../../figures/ztautau_figure4_data.py) checks the [manifest](../../data/ztautau/ablation/provenance.json), table hashes, checkpoints, sample sizes and weighted validation fits. The [shared loader](../../figures/tau_reward_validation.py) verifies the calibration transformations and recomputes the raw and calibrated reductions from the toy standard deviations. The figure then converts them to equivalent statistics gains. The original [two-model study](../../data/ztautau/validation/README.md) provides an additional check on EveNet and combined-reward results. The different training lengths limit the interpretation of differences between rewards.
 
 ### (a) [Calibrated response and residuals](calibrated-response.csv)
 
@@ -34,13 +34,15 @@ Each coefficient has three pairs of points, ordered from left to right by model 
 
 The band describes pointwise toy fluctuations for independent trials conditional on fixed calibration, response matrices and templates. The coefficients and models share draws, so the band does not give simultaneous coverage. Calibration and validation also share underlying simulated events.
 
-### (c) [Uncertainty reduction](precision.csv)
+### (c) [Equivalent statistics gain](precision.csv)
 
-For each coefficient, the left pair of overlaid bars shows the truth-guided reward and the right pair shows combined reward. The [input table](../../data/ztautau/ablation/coefficient-precision.csv) has three contrasts. Only the 30 rows with `reference=EveNet287` enter this figure. Hatched bars show 100(1 − SD_DGPO/SD_EveNet) before calibration. The narrower solid bars use each model's SD after dividing by its fitted calibration slope. The output fields `sd_evenet` and `sd_dgpo` are uncalibrated. All bars start at zero, including the negative calibrated combined-reward result for C_nk.
+For each coefficient, the left pair shows the truth-matching reward and the right pair shows the combined reward. We use the 30 [paired comparisons](../../data/ztautau/ablation/coefficient-precision.csv) against EveNet287. For the ratio r = SD_DGPO / SD_EveNet of nominal toy standard deviations, the gain is 100 × (1/r² − 1). Under inverse-square-root scaling of statistical errors with the event count, this is the percentage change in events or integrated luminosity that EveNet would need to match DGPO precision at fixed acceptance. The comparison excludes detector systematics and model retraining.
 
-Whiskers on the solid bars show one standard error. They combine a paired bootstrap of the nominal toys and a finite-source MC jackknife in quadrature. The response matrices and templates remain fixed. The C_nr and C_rn injections are coupled.
+Hatched bars use uncalibrated spreads. Solid bars use each model's spread divided by its fitted calibration slope. Both start at zero. A negative value indicates a loss in precision. The CSV retains the SD reductions and their errors in percentage points. The fields stat_gain_raw_pct and stat_gain_calibrated_pct give the plotted values.
 
-The [alternative layout](Figure4_ztautau_rewards.pdf) uses [group means](reward-summary.csv) over six polarizations, nine correlations and all 15 coefficients. These are arithmetic means of the individual percentage reductions at each calibration stage. Group uncertainties come from the paired study and account for shared draws.
+Whisker endpoints (stat_gain_low_pct and stat_gain_high_pct) transform the calibrated SD reduction plus or minus one standard error through the same formula. The paired toy bootstrap and finite-source MC jackknife errors combine in quadrature before conversion. The response matrices and templates remain fixed. The C_nr and C_rn injections are coupled.
+
+The [alternative layout](Figure4_ztautau_rewards.pdf) converts the [mean SD ratio](reward-summary.csv) for six polarizations, nine correlations or all 15 coefficients. This keeps the paired uncertainty of the group statistic. For all 15 coefficients the calibrated gains are 7.12% for truth-matching and 4.79% for combined reward.
 
 ## Appendix · [Pull summary](Figure4_pull_appendix.pdf)
 

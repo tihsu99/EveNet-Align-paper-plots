@@ -27,17 +27,17 @@ Each column in the main layout uses one polarization (−1, +0.5 or +1). The two
 
 ### (a) Spin precision during training
 
-[Precision overview](precision-overview.csv) retains all 35 checkpoints, including update zero (EveNet f.t., epoch 287). The uncertainty reduction for each observable is 100 times one minus the ratio to its own initial fitted uncertainty. The lines summarize the components at each update. The bands cover the full minimum to maximum across the components at that update. They have no statistical confidence level.
+[Equivalent statistics gains](stat-gain-overview.csv) retains all 35 checkpoints, including update zero (EveNet f.t., epoch 287). For each observable, the equivalent statistics gain is 100 × [(σ_initial / σ_current)² − 1]. This assumes inverse-square-root scaling with sample size. Each coefficient is converted before taking medians or extrema. The lines summarize the components at each update. The bands cover the full minimum to maximum across the components at that update. They have no statistical confidence level.
 
 The [selection table](../../../data/ztautau/selection/selection.csv) covers 34 positive checkpoints. The sum of the ranks for lower four-dimensional angular FPD and higher median spin-correlation uncertainty reduction is lowest at 7,500 updates. The validation median there is 5.498%. The selection rule was adopted after viewing an earlier holdout result at 17,000 updates. Only validation quantities enter the ranks.
 
-Open diamonds and label percentages in (a) and (c) show [holdout results](holdout.csv) at step 7,500 on 625,055 events. Both arms use the matched holdout sample with its own epoch-287 reference. The [manifest](../../../data/ztautau/final_improvement/provenance.json) records zero overlap with training, monitoring and historical validation. The holdout measurements do not enter the curves or bands.
+Open diamonds and label percentages in (a) and (c) show [holdout results](holdout-stat-gains.csv) at step 7,500 on 625,055 events. Both arms use the matched holdout sample with its own epoch-287 reference. The [manifest](../../../data/ztautau/final_improvement/provenance.json) records zero overlap with training, monitoring and historical validation. The holdout measurements do not enter the curves or bands.
 
 | Observable | Validation at 7,500 | Holdout at 7,500 |
 | --- | ---: | ---: |
-| Median of six polarization reductions | +0.85% | +1.00% |
-| Median of nine spin-correlation reductions | +5.50% | +3.41% |
-| Legacy concurrence uncertainty reduction | +5.46% | +4.45% |
+| Median of six polarization gains | +1.72% | +2.03% |
+| Median of nine spin-correlation gains | +11.97% | +7.19% |
+| Legacy concurrence gain | +11.88% | +9.52% |
 
 The loader checks the selection and fit table hashes, reconstructs the ranks and verifies the [endpoint ratios](../../../data/ztautau/final_improvement/source-table.csv). Each coefficient uses the mean absolute upward and downward error. The legacy concurrence uses rounded processor output. Both holdout density matrices have negative minimum eigenvalues and the joint covariance is unavailable. The concurrence result is a diagnostic only.
 
@@ -45,7 +45,7 @@ The [two matched angular evaluations](concurrence.csv) are retained for referenc
 
 ### (b) Robustness under variations in tau polarization
 
-The original shape loader reads the `overlap` rows of `polarization-bias/shapes.csv`. MC truth, EveNet f.t. (epoch 287) and DGPO with the combined reward (update 17,000) share the same events within each independently simulated sample. The overlap is the intersection of truth and all checkpoint selections, including the truth-guided checkpoint. The counts are 434,824 (SM), 196,834 (−1), 177,143 (+0.5) and 160,912 (+1).
+The original shape loader reads the `overlap` rows of `polarization-bias/shapes.csv`. MC truth, EveNet f.t. (epoch 287) and DGPO with the combined reward (update 17,000) share the same events within each independently simulated sample. The overlap is the intersection of truth and all checkpoint selections, including the truth-matching checkpoint. The counts are 434,824 (SM), 196,834 (−1), 177,143 (+0.5) and 160,912 (+1).
 
 [Bin probabilities](polarization-bins.csv) divide each leg count by the selected legs for its sample and decay group. The stored bins already reflect negative analyzing power. All ten original bins are retained without smoothing. Only plotted densities divide by the bin width. The gray fill shows MC truth. Colored labels in each frame give the distances to MC, with EveNet f.t. above DGPO.
 
@@ -74,6 +74,6 @@ The loader verifies the SHA-256 of the fit CSV against its provenance and checks
 
 ### (c) Individual spin-correlation fits
 
-[Uncertainty reductions](spin-reductions.csv) include all 35 evaluations at intervals of 500 updates. Each value is 100 times one minus the ratio of that coefficient's fitted uncertainty to its own step-zero uncertainty. All nine panels use the same scales. Each annotation gives the corresponding reduction at step 7,500 on the holdout. The nine values range from +2.23% (Crk) to +7.48% (Crn). The lines describe separate signal-only Asimov fits on the validation sample. Errors use fixed responses without a response MC nuisance. The previous 17,000-update numbers in the manuscript describe the validation endpoint.
+[Equivalent statistics gains](spin-stat-gains.csv) include all 35 evaluations at intervals of 500 updates. The [original reductions](spin-reductions.csv) still determine checkpoint selection. All nine panels use the same scales. Each annotation gives the corresponding gain at step 7,500 on the holdout. The nine values range from +4.61% (Crk) to +16.82% (Crn). The lines describe separate signal-only Asimov fits on the validation sample. Errors use fixed responses without a response MC nuisance. The previous 17,000-update numbers in the manuscript describe the validation endpoint.
 
 The individual polarization histories remain available through the existing `tau_history` plotting module.

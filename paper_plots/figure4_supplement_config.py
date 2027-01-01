@@ -31,6 +31,7 @@ CORRELATIONS = tuple(TAU_C)
 MARKERS = {"pretrained": STYLE["markers"]["pretrained"], "hybrid": ("o", 5.1)}
 
 LAYOUT = {
+    "gain_label": "Equiv. stat. gain [%]",
     "width_mm": PRINT["text_mm"], "legend_mm": 7, "xlabel_y": 6,
     "left_fraction": {"main": 0.45, "full": 0.485, "compact": 0.48},
     "guide": {"color": "0.61", "lw": 0.6, "ls": (0, (4, 3)), "zorder": 0},
@@ -38,7 +39,7 @@ LAYOUT = {
     # Left, bottom, right, top margins in physical points.
     "a": {
         "margin": (40, 26, 6, 18), "min_height_mm": 51,
-        "xlim": (0, 18), "xticks": (4, 1), "ylim": (-3, 12.5), "yticks": (3, 1),
+        "xlim": (0, 18), "xticks": (4, 1), "ylim": (-6, 29), "yticks": (5, 1),
         "annotation_pt": 7.6, "band_alpha": 0.17, "label_y": 0.947,
         # Observable colors are independent of the model and MC swatches.
         "curves": {
@@ -70,7 +71,7 @@ LAYOUT = {
     },
     "c": {
         "margin": (33, 32, 4, 18), "column_gap": 6, "row_gap": 18,
-        "xlim": (0, 18), "xticks": (4, 1), "ylim": (-3, 10.5), "yticks": (3, 1),
+        "xlim": (0, 18), "xticks": (4, 1), "ylim": (-6, 24), "yticks": (5, 1),
         "annotation_pt": 7.6,
     },
 }

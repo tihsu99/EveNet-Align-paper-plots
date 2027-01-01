@@ -6,7 +6,7 @@ import pandas as pd
 
 from figure4_config import (ABLATION, ABLATION_SHA256, BASELINE, COEFFICIENTS, COMBINED,
                             COVERAGE, FAMILIES, MODELS, PROVENANCE_SHA256, VALIDATION)
-from figures.common import repo_path, sha256
+from figures.common import equivalent_stat_gain, repo_path, sha256
 from figures.tau_reward_validation import load_comparison
 from figures.tau_validation import VERSIONS, line, load as load_validation
 
@@ -37,6 +37,16 @@ def reward_tables():
     gains["sd_evenet"] = raw.loc[BASELINE].reindex(order, level="poi")
     gains["sd_dgpo"] = raw.loc[order]
     return stats, points, gains, summary.loc[expected], meta
+
+
+def with_stat_gain(table):
+    """Transform the paired SD ratios and their one-SE endpoints together."""
+    return table.assign(
+        stat_gain_raw_pct=equivalent_stat_gain(table.raw),
+        stat_gain_calibrated_pct=equivalent_stat_gain(table.adjusted),
+        stat_gain_low_pct=equivalent_stat_gain(table.adjusted - table.se),
+        stat_gain_high_pct=equivalent_stat_gain(table.adjusted + table.se),
+    )
 
 
 def coverage_table(pulls, n, nominal, level):
@@ -97,4 +107,4 @@ def load():
     np.testing.assert_allclose(pulls.loc[original.index], original[pulls.columns], atol=1e-10)
     # The oracle export reports only the total standard error of the pull mean.
     pulls = pulls.join(original[["mean_se_toy", "mean_se_mc"]], how="left")
-    return bias, pulls.drop(columns="coverage"), coverage, gains, summary
+    return bias, pulls.drop(columns="coverage"), coverage, with_stat_gain(gains), with_stat_gain(summary)

@@ -287,7 +287,10 @@ def render_helicity(out, table, covariances):
     for frame in (key, left, right):
         frame.set_axis_off()
     legend(key, scratch=True)
-    letter(left, "a", rf"$W$ helicity fractions ({spec['level']:.1%})")
+    title = r"$W$ helicity fractions"
+    if spec["show_level"]:
+        title += f" ({spec['level']:.0%} CL)"
+    letter(left, "a", title)
     letter(right, "b", "Ablations")
     contours(left, covariances)
     comparison(right, table, spec["heatmap"])

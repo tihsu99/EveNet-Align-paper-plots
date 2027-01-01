@@ -50,7 +50,7 @@ FIGURE2 = {
                    "horizontal": (0.068, 0.235, 0.921, 0.535)},
     },
     "whisker_gray": "#686868",  # Keep the thin grey error bars visible on the grey band.
-    "appendix_bounds": (0.233, 0.159, 0.754, 0.738),
+    "appendix_bounds": (0.252, 0.159, 0.735, 0.738),
 }
 
 

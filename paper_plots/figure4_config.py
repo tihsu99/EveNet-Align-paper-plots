@@ -12,7 +12,7 @@ BASELINE, COMBINED = VALIDATION["models"]
 ORACLE = "Oracle3000"
 MODELS = {
     BASELINE: VALIDATION["models"][BASELINE],
-    ORACLE: ("Truth-guided reward (3,000 steps)", STYLE["colors"]["truth"], "^"),
+    ORACLE: ("Truth-matching reward (3,000 steps)", STYLE["colors"]["truth"], "^"),
     COMBINED: ("Combined reward (7,500 steps)", *VALIDATION["models"][COMBINED][1:]),
 }
 COEFFICIENTS = TAU_B + TAU_C
@@ -62,8 +62,8 @@ LAYOUT = {
     },
     "precision": {
         "height": 80,
-        "ylim": (-1.9, 10), "ticks": (0, 2, 4, 6, 8), "minor": 1,
-        "ref": 0, "label": "Uncertainty\nreduction [%]",
+        "ylim": (-4, 23), "ticks": (0, 5, 10, 15, 20), "minor": 1,
+        "ref": 0, "label": "Equivalent\nstatistics gain [%]", "label_pt": 7.8,
         "guide": {"ls": "-", "lw": 0.55, "color": "0.45"},
         "hatch": "////", "hatch_lw": 0.55, "hatch_pitch": 6,
         "width": 0.325, "offset": 0.193, "inner_fraction": 0.56,
@@ -73,8 +73,8 @@ LAYOUT = {
         "arms": {ORACLE: ("#CD967C", MODELS[ORACLE][1]), COMBINED: ("#A796B3", "#69447D")},
     },
     "reward_comparison": {
-        "ylim": (0, 5.5), "ticks": (0, 2, 4), "minor": 0.5,
-        "label": "Mean uncertainty\nreduction [%]", "label_pt": 7.5, "ylabel_x": 26,
+        "ylim": (0, 11), "ticks": (0, 2, 4, 6, 8, 10), "minor": 1,
+        "label": "Equivalent\nstatistics gain [%]", "label_pt": 7.5, "ylabel_x": 26,
         "groups": {"B": r"Polarization $B_i^{A,B}$", "C": r"Spin correlation $C_{ij}$", "all": "All 15"},
         "width": 0.245, "offset": 0.16,
     },

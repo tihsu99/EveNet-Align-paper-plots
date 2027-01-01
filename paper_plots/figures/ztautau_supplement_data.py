@@ -6,7 +6,7 @@ import pandas as pd
 
 from figure4_supplement_config import (BIAS, CORRELATIONS, FINAL_STEP, HISTORY, HOLDOUT, INJECTIONS,
                             OBSERVABLES, OFFSETS, OVERLAP, POLARIZATIONS, RUNS)
-from figures.common import repo_path, sha256
+from figures.common import equivalent_stat_gain, repo_path, sha256
 from figures.tau_history import load as load_history
 from figures.tau_final import load as load_final
 from figures.ztautau_polarization_shapes import load as load_shapes
@@ -152,7 +152,7 @@ def holdout(spin):
     for group in ("training", "monitor", "historical_validation"):
         assert meta["selection"][f"{group}_overlap"] == 0
     assert meta["sampling"]["events"] == meta["selection"]["sampled"]
-    gains = results.improvement_pct
+    gains = equivalent_stat_gain(results.improvement_pct.drop("concurrence_sensitivity"))
     polar = gains.loc[[f"sigma_{q}" for q in POLARIZATIONS]]
     spin_gains = {q: gains.loc["sigma_" + q.replace("C_", "C")] for q in CORRELATIONS}
     summary = dict(polarization=polar.median(), spin_correlation=np.median(list(spin_gains.values())),
@@ -169,15 +169,17 @@ def load():
     spin.columns = CORRELATIONS
     assert np.isfinite(spin.to_numpy()).all()
     np.testing.assert_array_equal(spin.loc[0], 0)
-    # Reduce each coefficient relative to its own baseline before taking the median.
-    polar = history[[f"reduction_pct_{q}" for q in POLARIZATIONS]]
+    # Select with the archived reductions, then convert individual SD ratios before aggregation.
+    result = holdout(spin)
+    spin_gain = equivalent_stat_gain(spin)
+    polar = equivalent_stat_gain(history[[f"reduction_pct_{q}" for q in POLARIZATIONS]])
     overview = pd.DataFrame(index=history.index)
-    for name, group in (("polarization", polar), ("spin_correlation", spin)):
+    for name, group in (("polarization", polar), ("spin_correlation", spin_gain)):
         # The envelope spans every coefficient at this checkpoint.
         overview[name + "_min"] = group.min(axis=1, skipna=False)
         overview[name] = group.median(axis=1, skipna=False)
         overview[name + "_max"] = group.max(axis=1, skipna=False)
-    overview["concurrence"] = history["reduction_pct_concurrence_uncertainty"]
+    overview["concurrence"] = equivalent_stat_gain(history["reduction_pct_concurrence_uncertainty"])
     assert np.isfinite(overview.to_numpy()).all()
     np.testing.assert_array_equal(overview.loc[0], 0)
-    return endpoints(history), injections(), spin, overview
+    return endpoints(history), injections(), spin, spin_gain, overview, result
