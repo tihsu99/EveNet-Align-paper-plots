@@ -26,7 +26,7 @@ STEP_LABELS = {
     "pretrained": STYLE["labels"]["pretrained"],
     **{spec[1]: STYLE["labels"][spec[1]] for spec in RUNS.values()},
 }
-PUBLISHED = {"label": "ν²-Flows", "guidance": "—", "key": "≈  Cross-study estimate"}
+PUBLISHED = {"label": "ν²-Flows", "guidance": "—"}
 REFERENCE_LINE = {"color": "#34383D", "ls": (0, (4, 2)), "lw": 0.9}
 OBS = "pt_t1"
 X_METRIC = {

@@ -186,9 +186,6 @@ def comparison(frame, table, spec):
     cmap = LinearSegmentedColormap.from_list("reduction", spec["colors"], N=257)
     assert [metric for _, columns, _, _ in blocks for metric in columns] == list(table.columns)
     row_edges = {}
-    if PUBLISHED["label"] in groups:
-        frame.text(left/2, height-spec["scale_bottom"], PUBLISHED["key"],
-                   ha="center", va="center", fontsize=spec["scale_pt"])
 
     split, inset = spec["training_width"], spec["rule_inset"]
     tx, gx = split/2, (split+left)/2
@@ -226,8 +223,6 @@ def comparison(frame, table, spec):
             for k, row in enumerate(values):
                 for cx, value in zip(centers, row):
                     label = "—" if np.isnan(value) else signed(value, 1).lstrip("+")
-                    if method == PUBLISHED["label"] and np.isfinite(value):
-                        label = "≈" + label
                     frame.text(cx, rows[k]+row_height/2, label,
                                ha="center", va="center", fontsize=spec["value_pt"], color=spec["ink"])
         start, _, fields, _ = scales.get(limits, (x, x, [], None))
