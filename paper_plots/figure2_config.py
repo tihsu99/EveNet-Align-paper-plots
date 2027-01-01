@@ -1,15 +1,16 @@
 """Print dimensions, labels and encodings for the independent Figure 2 assets."""
 from config import FIGURES
+from styles.style import METHOD_PRETTY
 
 # Neutral target and four swatches from the Z -> tau tau class-yield figure.
 # Keys follow the event histograms. The mapping to raw model IDs lives in toy_coverage.
 MODELS = {
     # arm: (display name, colour, scatter marker, marker size in points)
-    "target":     ("Exact Posterior",          "#CECECE", "o", 6.1),
-    "pretrained": ("Diffusion",                "#3A8D8A", "D", 4.8),
-    "classifier": ("DGPO (population reward)", "#2B4C7E", "s", 5.2),
-    "truth":      ("DGPO (oracle reward)",     "#B86B4B", "^", 6.2),
-    "hybrid":     ("DGPO (hybrid reward)",     "#7D5A8C", "P", 6.2),
+    "target":     ("Exact Posterior",                "#CECECE", "o", 6.1),
+    "pretrained": ("Diffusion",                      "#3A8D8A", "D", 4.8),
+    "classifier": (METHOD_PRETTY["dgpo_classifier"], "#2B4C7E", "s", 5.2),
+    "truth":      (METHOD_PRETTY["dgpo_truth"],      "#B86B4B", "^", 6.2),
+    "hybrid":     (METHOD_PRETTY["dgpo_hybrid"],     "#7D5A8C", "P", 6.2),
 }
 
 FIGURE2 = {
@@ -37,10 +38,11 @@ FIGURE2 = {
             "pretrained": (6, -4, "left", "top"),
             "classifier": (5, 6, "center", "bottom"),
             "truth": (-6, 0, "right", "center"),
-            "hybrid": (-11, -6, "center", "top"),
+            "hybrid": (-16, -6, "center", "top"),
         },
     },
     "pulls": {
+        "xlabel": r"Pull $(\hat{\xi}-\xi_{\mathrm{true}})/\sigma_{\mathrm{stat}}$",
         "range": (-4, 4), "n_bins": 16, "ymax": 0.55,
         "shade": "#EDEDED", "fill_alpha": 0.22,
         "normal": {"color": "#222222", "lw": 0.82, "ls": (0, (3.8, 2.1))},
@@ -48,7 +50,7 @@ FIGURE2 = {
                    "horizontal": (0.068, 0.235, 0.921, 0.535)},
     },
     "whisker_gray": "#686868",  # Keep the thin grey error bars visible on the grey band.
-    "appendix_bounds": (0.218, 0.159, 0.769, 0.738),
+    "appendix_bounds": (0.233, 0.159, 0.754, 0.738),
 }
 
 

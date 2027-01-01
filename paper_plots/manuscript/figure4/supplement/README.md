@@ -45,11 +45,11 @@ The [two matched angular evaluations](concurrence.csv) are retained for referenc
 
 ### (b) Robustness under variations in tau polarization
 
-The original shape loader reads the `overlap` rows of `polarization-bias/shapes.csv`. MC truth, EveNet f.t. (epoch 287) and hybrid DGPO (update 17,000) share the same events within each independently simulated sample. The overlap is the intersection of truth and all checkpoint selections, including the truth-only checkpoint. The counts are 434,824 (SM), 196,834 (−1), 177,143 (+0.5) and 160,912 (+1).
+The original shape loader reads the `overlap` rows of `polarization-bias/shapes.csv`. MC truth, EveNet f.t. (epoch 287) and DGPO with the combined reward (update 17,000) share the same events within each independently simulated sample. The overlap is the intersection of truth and all checkpoint selections, including the truth-guided checkpoint. The counts are 434,824 (SM), 196,834 (−1), 177,143 (+0.5) and 160,912 (+1).
 
 [Bin probabilities](polarization-bins.csv) divide each leg count by the selected legs for its sample and decay group. The stored bins already reflect negative analyzing power. All ten original bins are retained without smoothing. Only plotted densities divide by the bin width. The gray fill shows MC truth. Colored labels in each frame give the distances to MC, with EveNet f.t. above DGPO.
 
-[Distances](polarization-metrics.csv) use the source prefixes `pretrain` and `phypo` for EveNet f.t. and hybrid DGPO. TV is half the sum of absolute probability differences. The displayed percentages give the fraction of probability mass that must move to match MC. For the shift test, subtract the SM probability from the corresponding polarized bin for each curve. The signed model shift minus the truth shift is stored in percentage points. Half the sum of its absolute values gives the shift discrepancy D. The histograms share events and the archive lacks paired bin-level uncertainties, so the plots omit error bars.
+[Distances](polarization-metrics.csv) use the source prefixes `pretrain` and `phypo` for EveNet f.t. and DGPO with the combined reward. TV is half the sum of absolute probability differences. The displayed percentages give the fraction of probability mass that must move to match MC. For the shift test, subtract the SM probability from the corresponding polarized bin for each curve. The signed model shift minus the truth shift is stored in percentage points. Half the sum of its absolute values gives the shift discrepancy D. The histograms share events and the archive lacks paired bin-level uncertainties, so the plots omit error bars.
 
 | Decay group | P | TV, EveNet f.t. | TV, DGPO | Binned W₁, EveNet f.t. | Binned W₁, DGPO |
 | --- | ---: | ---: | ---: | ---: | ---: |

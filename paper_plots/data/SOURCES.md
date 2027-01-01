@@ -57,6 +57,9 @@ Frozen on 2026-12-10. Protocol: `Ztautau/ml_pipeline/experiments/dgpo_toy/UNDERC
 | `data/toy/v9/coverage/fresh-coverage-step15000-classifier_only.json` | `dac89a09375b8e28` | same, distribution-level (classifier only) |
 | `data/toy/v9/coverage/fresh-coverage-step15000-oracle_only.json` | `6381668addea7c41` | same, event-level (truth only) |
 | `data/toy/v9/coverage/fresh-coverage-step15000-oracle30.json` | `7f80231a153db551` | same, combined (a = 0.3) |
+| `data/toy/v9/coverage/stat-only-coverage.csv` | `ec0948329eb6ae4b` | Fixed-response reference from [YirenNTU a1c55a7](https://github.com/YirenNTU/EveNet-Align-paper-plots/commit/a1c55a712dc0a8ef7c2d4327569b93bc010c76ef) |
+| `data/toy/v9/coverage/stat-only-histogram.csv` | `46d53e602b21dd99` | Fixed-response reference from [YirenNTU a1c55a7](https://github.com/YirenNTU/EveNet-Align-paper-plots/commit/a1c55a712dc0a8ef7c2d4327569b93bc010c76ef) |
+| `data/toy/v9/coverage/stat-only-summary.csv` | `e48c51e0737cfc0e` | Fixed-response reference from [YirenNTU a1c55a7](https://github.com/YirenNTU/EveNet-Align-paper-plots/commit/a1c55a712dc0a8ef7c2d4327569b93bc010c76ef) |
 
 ## Z->tautau polarized bias test
 

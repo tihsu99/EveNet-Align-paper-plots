@@ -9,9 +9,10 @@ from prepare.ttbar_joint_rank import checked_scan
 from figures.common import figsize, repo_path, savefig, sha256, write_outputs
 from figures.ttbar_ablation import DIST_OBS, render_scorecard
 from figures.ttbar_reward_ablation import load, medians, OBS, SCORE
-from styles.style import BASE_COLORS
+from styles.style import BASE_COLORS, METHOD_PRETTY
 
-LABELS = {'b1':'PIDM p4', 'c2':'PIDM hybrid','velocity':'PIDM classifier','scratch':'Scratch'}
+LABELS = {'b1': 'PIDM (truth-guided)', 'c2': METHOD_PRETTY['pidm_hybrid'],
+          'velocity': METHOD_PRETTY['pidm_classifier'], 'scratch': 'Scratch'}
 GRIDS = {'b1':range(1,38),'velocity':range(10,61,10),'c2':range(10,71,10)}
 
 
@@ -86,7 +87,8 @@ def scratch_loss(folder, split_digest):
 
 
 def make(cfg, style, out_root, formats):
-    reward, _, frozen = load(repo_path(cfg['reward']), [('nominal','DGPO hybrid'),('truth','DGPO oracle'),('classifier','DGPO classifier')])
+    methods = [('nominal', 'dgpo_hybrid'), ('truth', 'dgpo_truth'), ('classifier', 'dgpo_classifier')]
+    reward, _, frozen = load(repo_path(cfg['reward']), [(arm, METHOD_PRETTY[key]) for arm, key in methods])
     pidm, dev = additional(repo_path(cfg['pidm']),['b1','velocity','c2'],frozen['split_sha256'])
     tables = [reward,pidm]
     inputs = [cfg['reward'],cfg['pidm']]

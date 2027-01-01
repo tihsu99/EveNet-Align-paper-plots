@@ -17,5 +17,7 @@
     "draws": 5000,
     "seed": 1451
   },
-  "nominal_xi": 0.5
+  "nominal_xi": 0.5,
+  "pull": "(xi_hat - xi_true) / sigma_stat",
+  "fixed_response": true
 }

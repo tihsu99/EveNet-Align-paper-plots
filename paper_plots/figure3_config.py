@@ -24,7 +24,7 @@ RUNS = {
 STYLE = {**FIGURE2, "labels": {**FIGURE2["labels"], "pretrained": "EveNet f.t."}}
 STEP_LABELS = {
     "pretrained": STYLE["labels"]["pretrained"],
-    **{spec[1]: f"DGPO ({guidance.lower()} reward)" for guidance, spec in RUNS.items()},
+    **{spec[1]: STYLE["labels"][spec[1]] for spec in RUNS.values()},
 }
 REFERENCE_LINE = {"color": "#34383D", "ls": (0, (4, 2)), "lw": 0.9}
 OBS = "pt_t1"

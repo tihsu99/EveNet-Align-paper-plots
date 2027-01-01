@@ -55,13 +55,13 @@ the caption still says it.
 | `tau_offsets` | `Ztautau/distribution/angular_offsets_pretrained_vs_dgpo` | Δθ, Δφ offsets for both τ, pretrained vs DGPO step 17000 vs MC, with ratio panels |
 | `tau_final` | `Ztautau/Spin_Correlation/final_improvement` | [Epoch 287 vs selected step 7,500](data/ztautau/final_improvement/README.md) on 625,055 held-out events. Cij, polarization and legacy concurrence diagnostics. |
 | `tau_validation` | `Ztautau/Spin_Correlation/validation` | **paper Figs. `fig:ztautau_validation`, `fig:ztautau_linearity`**: [pull and linearity tests](data/ztautau/validation/README.md) of the 15 spin coefficients before and after calibration, epoch 287 vs step 7,500 on held-out events |
-| `tau_ablation` | `Ztautau/Spin_Correlation/ablation` | [Three-model comparison](data/ztautau/ablation/README.md) of fine-tuned EveNet, oracle only (3,000) and combined reward (7,500). Includes W₁, angular offsets, local bias, pulls, coverage and raw/calibrated precision for all 15 spin coefficients. |
+| `tau_ablation` | `Ztautau/Spin_Correlation/ablation` | [Three-model comparison](data/ztautau/ablation/README.md) of fine-tuned EveNet, truth-guided reward (3,000) and combined reward (7,500). Includes W₁, angular offsets, local bias, pulls, coverage and raw/calibrated precision for all 15 spin coefficients. |
 | `tau_history` | `Ztautau/Spin_Correlation/training_history_every500` | uncertainty reduction of B (6), C_ij (9) and legacy concurrence every 500 steps to 17000; grids + one PNG per coefficient in `single/` |
-| `toy_normalized_conditional` | `toy/normalized_conditional` | **paper Fig. `fig:toy_conditional`**: toy v9, generated solutions around both solutions on one axis (solutions at ±4 w), target vs pretrained vs distribution-level / event-level / combined preference, policy step 15,000 |
+| `toy_normalized_conditional` | `toy/normalized_conditional` | **paper Fig. `fig:toy_conditional`**: toy v9, generated solutions around both solutions on one axis (solutions at ±4 w), target, pretrained and DGPO with classifier, truth-guided and combined rewards, policy step 15,000 |
 | `toy_preferences` | `toy/preferences` | [Proposed Figure 2](manuscript/toy/preferences/toy-preferences.pdf) with conditional shapes, expected and empirical precision, bias, pull and coverage |
 | `toy_conditional_width` | `toy/conditional_width` | same toy v9 histograms as two panels (less / more probable solution), offset from the nearest solution in units of the peak width w |
 | `toy_unfolded_per_bin` | `toy/unfolded_uncertainty_per_bin` | toy v9 relative unfolded uncertainty per cos ω bin (top) and reduction vs pretrained (bottom), mean of 5 replicas |
-| `toy_coverage` | `toy/coverage` | toy v9 coverage of the true ξ by the 68.27% intervals (Poisson + response statistics), 500 fresh pseudo-experiments per model and true ξ, grey band = predeclared acceptance |
+| `toy_coverage` | `toy/coverage` | Coverage of ξ̂ ± σ_stat at fixed response, with 500 pseudo-experiments per model and injection. The grey band spans two binomial standard deviations around 68.27%. |
 | `ztautau_polarization_shapes` | `ztautau/polarization_shapes` | **paper Fig. `fig:ztautau_bias`** (bias test): signed cos θ_k per τ leg, nominal and P = +1 / −1 / 0.5 samples, hadronic and leptonic rows, truth vs pretrained (epoch 287) vs DGPO (step 17000), `overlap` selection (same events for every curve) |
 | `ztautau_polarized_bias` | `ztautau/polarized_bias` | bias test as ratios: polarized / nominal shape per sample (not in the paper; the fitted B_k, C_kk are the paper table `tab:ztautau_bias`, from `data/ztautau/polarized-bias/fit-summary.json`) |
 
@@ -75,7 +75,7 @@ python plot.py --only toy_normalized_conditional toy_conditional_width toy_unfol
                       ztautau_polarization_shapes ztautau_polarized_bias --formats pdf png
 ```
 
-The two figures marked **paper** above reproduce the PDFs in the Overleaf project pixel for pixel. The toy figures share
+See [Figure 2](manuscript/figure2/README.md) for the assembled figure and its appendix. The toy figures share
 `_TOY_COMMON` in `config.py` (legend names, Okabe-Ito colours, line widths); check a new palette with
 `python styles/cvd_check.py` (edit its `sets`; needs `pip install colorspacious`). Axes follow EveNet_Result_Plot (`styles/result_plot.py`). The toy figures are drawn on
 a large canvas (`fig_in`) and scaled down in LaTeX, so change font sizes and widths together with `fig_in`.
@@ -106,15 +106,16 @@ See the [LaTeX caption](figures/toy_preferences.tex) and [diagnostics CSV](manus
   The empirical value is the sample SD across 500 fresh pseudo-experiments at fixed response.
   As a check, weights fitted to the four bin counts at the first injection reproduce the saved estimates
   and propagated counting errors at all three injections. These weights never enter the plotted results.
-* Panel (c) uses the injected ξ for every residual. Pulls and coverage include the quadrature sum of the
-  per-experiment counting and response errors. The grey band uses the nominal binomial error from `toy_coverage`.
+* Panel (c) uses the injected ξ for every residual. Pulls divide the residual by σ_stat,
+  the propagated counting error at fixed response. Coverage counts pulls in [−1, 1]. The grey band
+  spans two binomial standard deviations around 68.27% for 500 trials.
   A point inside it can still have nonzero bias. Errors on means are sample SD divided by √500.
   Errors on the empirical SD and pull width come from resampling complete pseudo-experiments within each cell.
   All SDs use `ddof=1`. The 5,000 bootstrap draws and seed are configurable in `config.py`.
 
 The CSV uses unscaled units and coverage fractions. Asimov values are left blank away from ξ = 0.5.
-The plotted DGPO variants use the population density ratio alone, the simulation-truth oracle alone or
-both with oracle weight 0.3. Each is a single run at 15,000 updates. The error bars describe finite
+The classifier reward uses the population density ratio. The truth-guided reward uses simulation truth.
+The combined reward assigns weight 0.3 to the truth-guided term. Each is a single run at 15,000 updates. The error bars describe finite
 pseudo-experiment samples and do not measure variation across training runs.
 
 ## Data

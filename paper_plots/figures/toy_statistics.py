@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 
 from figures.common import repo_path
-from figures.toy_coverage import NOMINAL
+from figures.toy_coverage import NOMINAL, stat_inputs
 
 
 def check_table(cfg):
@@ -45,7 +45,7 @@ def diagnostics(cfg):
         paths.append(path)
         data = json.loads(path.read_text())
         n = data["n_pe"]
-        assert data["step"] == cfg["step"] and n > 1
+        assert all(data[k] == v for k, v in coverage["trial_settings"].items())
         # Check that one linear estimator per model explains the counts at every injection.
         # These weights are for validation only. All estimates below come from the saved toys.
         first = data["models"][key][str(coverage["xis"][0])]
@@ -53,7 +53,8 @@ def diagnostics(cfg):
         half = 2 * np.sqrt(NOMINAL * (1 - NOMINAL) / n)
         for xi in coverage["xis"]:
             record = data["models"][key][str(xi)]
-            estimate, stat, resp = (np.asarray(record[k]) for k in ("xi_hat", "sigma_stat", "sigma_resp"))
+            estimate, stat = stat_inputs(data["models"][key], xi)
+            resp = np.asarray(record["sigma_resp"])
             assert all(a.shape == (n,) and np.isfinite(a).all() for a in (estimate, stat, resp))
             assert (stat > 0).all() and (resp >= 0).all()
             counts = np.asarray(record["counts"])
@@ -61,16 +62,17 @@ def diagnostics(cfg):
             np.testing.assert_allclose(counts @ weights, estimate, rtol=0, atol=1e-10)
             gradient = weights - estimate[:, None] / data["n_data"]
             np.testing.assert_allclose(np.sqrt((counts * gradient**2).sum(axis=1)), stat, rtol=0, atol=1e-10)
+            # Keep the finite-response estimate in the export for reference.
             total = np.hypot(stat, resp)
             residual = estimate - xi  # The injected value, not the finite-bin moment.
-            pull = residual / total
+            pull = residual / stat
             spread = estimate.std(ddof=1)
             width = pull.std(ddof=1)
-            hits = np.count_nonzero(np.abs(residual) <= total)
+            hits = np.count_nonzero(np.abs(pull) <= 1)
             fraction = hits / n
             np.testing.assert_allclose(
                 [estimate.mean(), spread, stat.mean(), resp.mean(), fraction],
-                [record[k] for k in ("mean_xi_hat", "spread", "mean_sigma_stat", "mean_sigma_resp", "cov_tot_true")],
+                [record[k] for k in ("mean_xi_hat", "spread", "mean_sigma_stat", "mean_sigma_resp", "cov_stat_true")],
                 rtol=0, atol=1e-12, err_msg=f"{key} at xi={xi}")
             # Resample complete pseudo-experiments, keeping each estimate with its own uncertainty.
             index = rng.integers(n, size=(cfg["bootstrap"]["draws"], n))

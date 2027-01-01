@@ -19,5 +19,7 @@
   "seed": 1451
  },
  "primary_layout": "C",
- "gap_in_w": 4.0
+ "gap_in_w": 4.0,
+ "pull": "(xi_hat - xi_true) / sigma_stat",
+ "fixed_response": true
 }

@@ -115,11 +115,11 @@ def measurements(cfg, out):
             record = saved[str(row.xi_true)]
             values = pd.DataFrame({k: record[k] for k in ("xi_hat", "sigma_stat", "sigma_resp")})
             total = np.hypot(values.sigma_stat, values.sigma_resp)
-            z = (values.xi_hat - row.xi_true) / total
+            z = (values.xi_hat - row.xi_true) / values.sigma_stat
             within = z.abs() <= 1
             np.testing.assert_allclose(
                 [z.mean(), z.std(ddof=1), within.mean()],
-                [row.pull_mean, row.pull_width, record["cov_tot_true"]],
+                [row.pull_mean, row.pull_width, record["cov_stat_true"]],
                 rtol=0, atol=1e-12)
             assert within.sum() == row.hits
             samples.append(values.assign(arm=arm, model=key, xi_true=row.xi_true,
@@ -135,7 +135,8 @@ def measurements(cfg, out):
     trials.to_csv(out / "Figure2_pulls.csv", index=False)
     paths.extend(repo_path(cfg[k]) for k in ("events", "data", "evaluation", "metrics", "wasserstein", "summary"))
     provenance = {"inputs": {p.name: sha256(p) for p in paths}, "step": cfg["step"],
-                  "bootstrap": cfg["bootstrap"], "nominal_xi": cfg["nominal_xi"]}
+                  "bootstrap": cfg["bootstrap"], "nominal_xi": cfg["nominal_xi"],
+                  "pull": "(xi_hat - xi_true) / sigma_stat", "fixed_response": True}
     (out / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
     return tab, tab[nominal].set_index("arm"), trials[trials.xi_true == cfg["nominal_xi"]]
 
@@ -256,7 +257,7 @@ def pulls(cfg, out, nominal, hist, edges, orientation):
     across = orientation == "horizontal"
     x, y, w, h = cfg["pulls"]["bounds"][orientation]
     fig.text(x+w/2, 0.037 if across else 0.014,
-             r"Pull $(\hat{\xi}-\xi_{\mathrm{true}})/\sigma_{\mathrm{tot}}$",
+             cfg["pulls"]["xlabel"],
              ha="center", va="bottom", fontsize=8.5)
     fig.text(0.009 if across else 0.013, y+h/2, "Density", va="center", rotation=90, fontsize=8.5)
     export(fig, out, "c_horizontal" if across else "c")
@@ -308,7 +309,7 @@ def print_panels(cfg, out, table, joined, nominal, hist, edges, layout=PRINT):
     opts = dict(cfg, sizes_mm={"horizontal": (full, bottom)},
                 pulls=dict(cfg["pulls"], bounds={"horizontal": row}, **layout["pull_style"]))
     fig = draw_pulls(opts, nominal, hist, edges, "horizontal")
-    finish(fig, "c", row, r"Pull $(\hat{\xi}-\xi_{\mathrm{true}})/\sigma_{\mathrm{tot}}$", "Density")
+    finish(fig, "c", row, cfg["pulls"]["xlabel"], "Density")
 
     for outlined in (False, True):
         separate_key(cfg, out, fontsize=layout["legend_pt"], outlined=outlined, formats=("pdf",))

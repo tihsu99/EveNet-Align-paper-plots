@@ -7,10 +7,10 @@ Both halves share a normalization. The grey histogram shows draws from the exact
 The Exact Posterior point compares two independent posterior samples. Its $W_1=2.1\times10^{-3}$ estimates the finite-sample floor.
 The vertical axis gives the expected Asimov uncertainty on $\xi=2\langle\cos\omega\rangle$ from four-bin unfolding of 50,000 events at $\xi_{\rm true}=0.5$, averaged over five response samples and excluding response statistical uncertainty.
 Dashed lines mark the pretrained diffusion baseline.
-The population reward lowers $W_1$ with little change in precision. The oracle reward yields the smallest uncertainty and the narrowest peaks.
-The hybrid reward ($\lambda_{\rm phys}=0.3$) lowers both quantities relative to Diffusion.
+The classifier reward lowers $W_1$ with little change in precision. The truth-guided reward yields the smallest uncertainty and the narrowest peaks.
+The combined reward ($\lambda_{\rm phys}=0.3$) lowers both quantities relative to Diffusion.
 Each DGPO variant was trained once for 15,000 updates.
-(c) Pulls from 500 pseudo-experiments per model, each with 50,000 events at $\xi_{\rm true}=0.5$, use $\sigma_{\rm tot}^2=\sigma_{\rm stat}^2+\sigma_{\rm resp}^2$.
-The response mapping is fixed for each model. The intervals include the estimated statistical uncertainty of that response.
+(c) Pulls from 500 pseudo-experiments per model, each with 50,000 events at $\xi_{\rm true}=0.5$, use $(\hat{\xi}-\xi_{\rm true})/\sigma_{\rm stat}$.
+The response mapping is fixed for each model. The uncertainty $\sigma_{\rm stat}$ propagates Poisson fluctuations in the reconstructed counts.
 The dashed curve is the standard normal density, with 68.27\% of its area in the shaded interval $[-1,1]$.
 Coverage (Cov.) is the percentage of the 500 pseudo-experiments for which the unadjusted pull lies in this interval.}

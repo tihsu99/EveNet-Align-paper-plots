@@ -187,5 +187,6 @@ def make(cfg, style, out_root, formats):
                   caption=f"~~~latex\n{caption}~~~",
                   provenance={"inputs": {p.name: sha256(p) for p in paths}, "n_events": n,
                               "policy_step": cfg["step"], "bootstrap": cfg["bootstrap"],
-                              "primary_layout": cfg["primary"], "gap_in_w": cfg["gap"]})
+                              "primary_layout": cfg["primary"], "gap_in_w": cfg["gap"],
+                              "pull": "(xi_hat - xi_true) / sigma_stat", "fixed_response": True})
     return written

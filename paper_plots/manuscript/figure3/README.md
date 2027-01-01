@@ -38,7 +38,7 @@ The [heatmap](heatmap.csv) in (c) shows all seven methods. [Unrounded checks](va
 
 Lavender indicates improvement, ochre indicates deterioration and off-white marks zero. The left scale saturates at ±90%. The right scale spans −18% to +7% for both the median projected information gain over the five spectra and the five median uncertainty reductions. The two sides of zero scale independently. Values are printed to one decimal place, including those outside the color range.
 
-The three legacy files with `_flat` in their names are retained from revision `c6f4fee`. They show the earlier hybrid-only comparison and heatmap. Use the unsuffixed PDF and the linked panels above for the current figure.
+The three legacy files with `_flat` in their names retain the measurements from revision `c6f4fee` with updated reward names. They show the earlier comparison and heatmap. Use the unsuffixed PDF and the linked panels above for the current figure.
 
 ## W helicity
 

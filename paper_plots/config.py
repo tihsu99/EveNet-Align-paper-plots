@@ -7,6 +7,7 @@ the folder layout mirrors EveNet-Align/Paper_Figures.
 import json
 from pathlib import Path
 
+from styles.style import METHOD_PRETTY
 from styles.theme import PlotStyle
 
 _TTBAR_LOCK = Path(__file__).resolve().parent / "data/ttbar/ablation/reward-split-30-70/locked-selection.json"
@@ -50,7 +51,7 @@ FIGURES = {
         "data": "data/ttbar/ablation/reward-split-30-70",
         "out": "ttbar/Unfolded_Uncertainty/reward_ablation_split_30_70",
         "stem": "ttbar-reward-ablation-70pct",
-        "rows": [("nominal", "Hybrid"), ("truth", "Oracle only"), ("classifier", "Classifier only")],
+        "rows": [("nominal", "Combined"), ("truth", "Truth-guided"), ("classifier", "Classifier")],
         "width_mm": 180, "height_mm": 42,
         "color_cap": {"distribution": 100.0, "unfolding": 6.0},
     },
@@ -59,7 +60,8 @@ FIGURES = {
         "stem": "ttbar-reward-ablation-history",
         "data": "data/ttbar/reward_history_every100",
         "arms": ["nominal", "classifier", "truth"],
-        "arm_labels": {"nominal": "DGPO 30/70 hybrid", "classifier": "DGPO classifier only", "truth": "DGPO truth only"},
+        "arm_labels": {"nominal": METHOD_PRETTY["dgpo_hybrid"], "classifier": METHOD_PRETTY["dgpo_classifier"],
+                       "truth": METHOD_PRETTY["dgpo_truth"]},
         "linestyles": {"nominal": "-", "classifier": ":", "truth": "-."},
         "unfold_observables": ["pt_t1", "pt_t2", "pt_tt", "y_tt", "dphi_ll"],
         "dist_observables": ["nu_pt", "nu_eta", "nu_phi", "top_mass"],
@@ -72,7 +74,7 @@ FIGURES = {
         "stem": "ttbar-group-size-k3-vs-k6-history",
         "data": "data/ttbar/group_size",
         "arms": ["k6", "k3"],
-        "arm_labels": {"k6": "DGPO hybrid, $K=6$", "k3": "DGPO hybrid, $K=3$"},
+        "arm_labels": {"k6": "DGPO (combined reward), $K=6$", "k3": "DGPO (combined reward), $K=3$"},
         "linestyles": {"k6": "-", "k3": "-."},
         "observables": ["pt_t1", "pt_t2", "pt_tt", "y_tt", "dphi_ll"],
         "step_stride": 500,
@@ -86,7 +88,7 @@ FIGURES = {
         "stem": "ttbar-unfolded-uncertainty-per-bin",
         "data": "data/ttbar/unfolding_bins/source-table.csv",
         "evenet_renderer": "styles/unfolding.py",
-        "dgpo_label": "DGPO 30/70 hybrid",
+        "dgpo_label": METHOD_PRETTY["dgpo_hybrid"],
         # published nu2-Flows reference (external full-sample reference)
         "nu2flows": {"data": "data/ttbar/nu2flows_published/table-v-relative-uncertainty.csv", "method": "nu2-flows",
                      "label": r"$\nu^2$-Flows (published)"},
@@ -134,7 +136,7 @@ FIGURES = {
         "data": "data/ztautau/offsets/histograms.npz",
         "w1": "data/ztautau/offsets/source-table.csv",
         "arms": {"epoch287": "pretrained", "step17000": "dgpo_hybrid"},
-        "dgpo_label": "DGPO 30/70 hybrid",                # tau DGPO arm display name
+        "dgpo_label": METHOD_PRETTY["dgpo_hybrid"],                # tau DGPO arm display name
         "unit": "mrad",                      # "rad" or "mrad" on the x axis
         "ratio_ylim": (0.75, 1.25),
         "log_y": False,
@@ -152,7 +154,7 @@ FIGURES = {
         "step_stride": 500,
         "include_last": True,
         "method": "dgpo_hybrid",
-        "dgpo_label": "DGPO 30/70 hybrid",
+        "dgpo_label": METHOD_PRETTY["dgpo_hybrid"],
         "grids": True,       # 2x3 polarization grid, 3x3 spin-correlation grid, 2-panel concurrence
         "singles": True,     # also one 88 mm PNG per coefficient
         "share_y": True,     # one y range within each grid
@@ -168,12 +170,9 @@ _TOY_COMMON = {
     "arms": ["classifier", "truth", "hybrid"],
     "arm_method": {"target": "mc", "pretrained": "pretrained", "classifier": "dgpo_classifier",
                    "truth": "dgpo_truth", "hybrid": "dgpo_hybrid"},
-    # as few words on the plot as possible: "DGPO", panel meaning and settings go in the caption
-    # user's names (2026-12-10), by the information each preference uses: distribution-level (classifier term
-    # only), event-level (oracle term only, matched simulation truth), combined (both); "preference", "DGPO" and
-    # lambda_phys are given in the caption
-    "labels": {"target": "Target distribution", "pretrained": "Pretrained model", "classifier": "Distribution-level",
-               "truth": "Event-level", "hybrid": "Combined"},
+    # Short labels for compact rows. Figure 2 uses the full DGPO legend.
+    "labels": {"target": "Exact Posterior", "pretrained": "Diffusion", "classifier": "Classifier",
+               "truth": "Truth-guided", "hybrid": "Combined"},
     "linestyles": {"target": "--", "pretrained": "-", "classifier": "-", "truth": "-", "hybrid": "-"},
     # Okabe-Ito hues at full strength (user, 2026-12-10: event-level and combined were too close as two blues).
     # Checked under simulated deutan/protan/tritan (CAM02-UCS): event-level vs combined >= 49; weakest pair
@@ -227,19 +226,19 @@ FIGURES["ttbar_fpd_history"] = {
     "yticks": [0.1, 0.2, 0.5, 1, 2, 5, 10],
     "fig_in": (9.0, 6.4),      # printed at 88 mm
 }
-# fresh-event coverage test (protocol "Toy v9 coverage test with fresh events and response uncertainty", read
-# 2026-12-10); same models and palette as the toy figures above, exact posterior drawn in the target color.
+# The nominal response matrix stays fixed as pseudo-data fluctuate.
 FIGURES["toy_coverage"] = {
     **_TOY_COMMON,
     "out": "toy/coverage",
     "stem": "toy-coverage",
     "data_dir": "data/toy/v9/coverage",
+    "trial_settings": {"step": 15000, "n_pe": 500, "n_data": 50000, "n_panel": 400000},
     "coverage_key": {"target": "perfect", "pretrained": "S1", "classifier": "classifier_only",
                      "truth": "oracle_only", "hybrid": "oracle30"},
     "rows": ["target", "pretrained", "classifier", "truth", "hybrid"],
     "xis": [0.3, 0.5, 0.7],
     "markers": {"0.3": "o", "0.5": "s", "0.7": "D"},
-    "xlim": (0.62, 0.76),
+    "xlim": (0.60, 0.76),
     "fig_in": (9.5, 6.8),      # printed at 88 mm
 }
 
@@ -253,11 +252,9 @@ FIGURES["toy_preferences"] = {
     "summary": FIGURES["toy_unfolded_per_bin"]["data"],
     "evaluation": "data/toy/v9/eval-step15000.json",
     "wasserstein": "data/toy/v9/w1-cos-omega.json",
-    "step": 15000,
+    "step": FIGURES["toy_coverage"]["trial_settings"]["step"],
     "nominal_xi": 0.5,
     "bootstrap": {"draws": 5000, "seed": 1451},
-    "labels": {"target": "Exact posterior", "pretrained": "Pretrained", "classifier": "Population only",
-               "truth": "Oracle only", "hybrid": "Hybrid"},
     "colors": {**_TOY_COMMON["colors"], "pretrained": "#797979", "classifier": "#008669"},
     "typography": {"axes.labelsize": 8.5, "legend.fontsize": 7.6, "xtick.labelsize": 7.5, "ytick.labelsize": 7.5,
                    "axes.spines.top": True, "axes.spines.right": True, "axes.linewidth": 0.7,
@@ -269,9 +266,9 @@ FIGURES["toy_preferences"] = {
     # Metric, axis label, display multiplier, limits, major tick interval.
     "diagnostics": [
         ("bias", r"Bias [$10^{-3}$]", 1000, (-5.5, 14.5), 4),
-        ("pull_mean", "Pull mean", 1, (-0.095, 0.35), 0.1),
-        ("pull_width", "Pull width", 1, (0.865, 1.075), 0.05),
-        ("coverage", "Coverage [%]", 100, (62, 75.5), 4),
+        ("pull_mean", "Pull mean", 1, (-0.14, 0.36), 0.1),
+        ("pull_width", "Pull width", 1, (0.925, 1.125), 0.05),
+        ("coverage", "Coverage [%]", 100, (61, 74), 4),
     ],
     "primary": "C",
     # Axes bounds are (left, bottom, width, height) in figure fractions.
@@ -384,7 +381,7 @@ FIGURES["tau_ablation"] = {
     "out": "Ztautau/Spin_Correlation/ablation",
     "data": "data/ztautau/ablation",
     "models": {"EveNet287": ("EveNet f.t.", "#3a8d8a", "o"),
-               "Oracle3000": ("Oracle only", "#c25b22", "^"),
+               "Oracle3000": ("Truth-guided reward", "#c25b22", "^"),
                "DGPO7500": ("Combined reward", "#7d5a8c", "D")},
     "offsets": {
         "width_mm": 180, "height_mm": 114, "unit": "mrad", "log_y": False,

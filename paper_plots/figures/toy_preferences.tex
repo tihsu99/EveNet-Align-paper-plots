@@ -7,10 +7,10 @@ Circles give the Asimov uncertainty for 50,000 events, averaged over five respon
 Squares give the sample standard deviation of $\hat\xi$ across 500 fresh pseudo-experiments of the same size.
 Both quantify data fluctuations at fixed response.
 (c) Bias is the mean residual $r=\hat\xi-\xi_{\rm true}$.
-Pulls use $r/\sigma_{\rm tot}$, where $\sigma_{\rm tot}^2=\sigma_{\rm stat}^2+\sigma_{\rm resp}^2$ includes finite response statistics.
-Coverage is the fraction with $|r|\leq\sigma_{\rm tot}$.
+Pulls use $r/\sigma_{\rm stat}$ with Poisson fluctuations in the pseudo-data at fixed response.
+Coverage is the fraction with $|r|\leq\sigma_{\rm stat}$.
 Bars show one standard error, using 5,000 bootstrap resamples for both standard deviations and binomial errors for coverage.
 Dashed lines mark nominal values.
-All 15 coverage estimates lie within two binomial standard errors of 68.27\% for 500 trials (grey band), despite positive biases for some injections.
-Population only corrects the peak width with little gain in precision. Oracle only gives the smallest uncertainty but narrows the peaks. Hybrid combines both terms with oracle weight 0.3.
+Fourteen of the 15 coverage estimates lie within two binomial standard errors of 68.27\% for 500 trials (grey band).
+The classifier reward corrects the peak width with little gain in precision. The truth-guided reward gives the smallest uncertainty but narrows the peaks. The combined reward assigns weight 0.3 to the truth-guided term.
 Each DGPO variant was trained once for 15,000 updates.}

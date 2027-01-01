@@ -12,7 +12,7 @@ BASELINE, COMBINED = VALIDATION["models"]
 ORACLE = "Oracle3000"
 MODELS = {
     BASELINE: VALIDATION["models"][BASELINE],
-    ORACLE: ("Oracle only (3,000 steps)", STYLE["colors"]["truth"], "^"),
+    ORACLE: ("Truth-guided reward (3,000 steps)", STYLE["colors"]["truth"], "^"),
     COMBINED: ("Combined reward (7,500 steps)", *VALIDATION["models"][COMBINED][1:]),
 }
 COEFFICIENTS = TAU_B + TAU_C

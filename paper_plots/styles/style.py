@@ -39,12 +39,12 @@ METHOD_COLORS = {
 METHOD_PRETTY = {
     "diffusion_scratch": "Diffusion from scratch",
     "pretrained": "Pretrained",
-    "dgpo_hybrid": "DGPO 30/70 hybrid",
-    "dgpo_truth": "DGPO truth only",
-    "dgpo_classifier": "DGPO classifier only",
-    "pidm_p4": r"PIDM p4 only ($\lambda=0.01$)",
-    "pidm_classifier": "PIDM classifier only",
-    "pidm_hybrid": "PIDM hybrid",
+    "dgpo_hybrid": "DGPO (combined reward)",
+    "dgpo_truth": "DGPO (truth-guided reward)",
+    "dgpo_classifier": "DGPO (classifier reward)",
+    "pidm_p4": r"PIDM (truth-guided, $\lambda=0.01$)",
+    "pidm_classifier": "PIDM (classifier)",
+    "pidm_hybrid": "PIDM (combined)",
     "mc": "MC neutrino reference",
 }
 

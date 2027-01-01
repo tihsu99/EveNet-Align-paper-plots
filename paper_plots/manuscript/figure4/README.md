@@ -12,9 +12,9 @@ pdflatex Figure4_pull_appendix_revtex.tex
 pdflatex -jobname=rewards '\def\showoracle{}\input{Figure4_ztautau_revtex.tex}'
 ```
 
-Both figures span 510 TeX points. The main figure compares fine-tuned EveNet (epoch 287), oracle only (3,000 steps) and combined reward (7,500 steps). The [pull appendix](Figure4_pull_appendix.pdf) has its own [600 dpi PNG](Figure4_pull_appendix.png), [caption](Figure4_pull_appendix_caption.tex) and [REVTeX example](Figure4_pull_appendix_revtex.tex).
+Both figures span 510 TeX points. The main figure compares fine-tuned EveNet (epoch 287), truth-guided reward (3,000 steps) and combined reward (7,500 steps). The [pull appendix](Figure4_pull_appendix.pdf) has its own [600 dpi PNG](Figure4_pull_appendix.png), [caption](Figure4_pull_appendix_caption.tex) and [REVTeX example](Figure4_pull_appendix_revtex.tex).
 
-In the main example, set `\parts` to 1 to stack the [legend](Figure4_ztautau_legend.pdf), [(a)](Figure4_ztautau_a.pdf), [(b)](Figure4_ztautau_b.pdf) and [(c)](Figure4_ztautau_c.pdf) without gaps. The default layout aligns coverage and precision by coefficient. Define `\showoracle` to replace the two lower panels with [labeled coverage](Figure4_ztautau_rewards_b.pdf) and [group means](Figure4_ztautau_rewards_c.pdf). Both layouts include oracle only.
+In the main example, set `\parts` to 1 to stack the [legend](Figure4_ztautau_legend.pdf), [(a)](Figure4_ztautau_a.pdf), [(b)](Figure4_ztautau_b.pdf) and [(c)](Figure4_ztautau_c.pdf) without gaps. The default layout aligns coverage and precision by coefficient. Define `\showoracle` to replace the two lower panels with [labeled coverage](Figure4_ztautau_rewards_b.pdf) and [group means](Figure4_ztautau_rewards_c.pdf). Both layouts include the truth-guided model.
 
 The [layout settings](../../figure4_config.py) keep the two halves of each response cell at 37 points each. The coverage and precision axes are 62 and 80 points tall with a 7-point gap. The space above coverage accounts for the 6-point vertical repeat of the diagonal hatching. This keeps the hatch origins aligned in the combined and individual PDFs.
 
@@ -36,7 +36,7 @@ The band describes pointwise toy fluctuations for independent trials conditional
 
 ### (c) [Uncertainty reduction](precision.csv)
 
-For each coefficient, the left pair of overlaid bars shows oracle only and the right pair shows combined reward. The [input table](../../data/ztautau/ablation/coefficient-precision.csv) has three contrasts. Only the 30 rows with `reference=EveNet287` enter this figure. Hatched bars show 100(1 − SD_DGPO/SD_EveNet) before calibration. The narrower solid bars use each model's SD after dividing by its fitted calibration slope. The output fields `sd_evenet` and `sd_dgpo` are uncalibrated. All bars start at zero, including the negative calibrated combined-reward result for C_nk.
+For each coefficient, the left pair of overlaid bars shows the truth-guided reward and the right pair shows combined reward. The [input table](../../data/ztautau/ablation/coefficient-precision.csv) has three contrasts. Only the 30 rows with `reference=EveNet287` enter this figure. Hatched bars show 100(1 − SD_DGPO/SD_EveNet) before calibration. The narrower solid bars use each model's SD after dividing by its fitted calibration slope. The output fields `sd_evenet` and `sd_dgpo` are uncalibrated. All bars start at zero, including the negative calibrated combined-reward result for C_nk.
 
 Whiskers on the solid bars show one standard error. They combine a paired bootstrap of the nominal toys and a finite-source MC jackknife in quadrature. The response matrices and templates remain fixed. The C_nr and C_rn injections are coupled.
 

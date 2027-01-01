@@ -1,10 +1,4 @@
-"""Toy v9: do the unfolded 68% intervals of each model contain the true POI at the nominal rate?
-
-For every model and true xi (0.3, 0.5, 0.7): 500 fresh 50,000-event pseudo-experiments, each unfolded by
-response-matrix inversion; the interval is xi_hat +- sqrt(sigma_stat^2 + sigma_resp^2) (Poisson plus
-response-panel statistics). Coverage = fraction of intervals containing the true xi; error bar = binomial
-sqrt(c(1-c)/n); grey band = predeclared acceptance 0.6827 +- 2 sqrt(0.6827 * 0.3173 / n).
-"""
+"""Coverage of xi_hat ± sigma_stat with a fixed nominal response matrix per model."""
 from __future__ import annotations
 
 import json
@@ -20,22 +14,44 @@ from styles import result_plot as rp
 NOMINAL = 0.6827
 
 
+def trials(cfg, key):
+    """Return fixed-response trials from the original v9 simulation archive."""
+    settings = cfg["trial_settings"]
+    path = repo_path(cfg["data_dir"]) / f"fresh-coverage-step{settings['step']}-{key}.json"
+    data = json.loads(path.read_text())
+    if any(data[k] != v for k, v in settings.items()):
+        raise ValueError(f"Unexpected trial settings in {path}")
+    model = data["models"][key]
+    if any(len(model[str(xi)]["xi_hat"]) != data["n_pe"] for xi in cfg["xis"]):
+        raise ValueError(f"Incomplete trials in {path}")
+    return model
+
+
+def stat_inputs(model, xi):
+    sample = model[str(xi)]
+    xh, s = np.asarray(sample["xi_hat"]), np.asarray(sample["sigma_stat"])
+    if xh.ndim != 1 or s.shape != xh.shape or not (
+        np.isfinite(xh).all() and np.isfinite(s).all() and (s > 0).all()
+    ):
+        raise ValueError(f"Invalid estimates or uncertainties at xi={xi}")
+    return xh, s
+
+
 def load(cfg):
     rows = []
     for arm, key in cfg["coverage_key"].items():
-        path = repo_path(cfg["data_dir"]) / f"fresh-coverage-step15000-{key}.json"
-        d = json.loads(path.read_text())["models"][key]
+        d = trials(cfg, key)
         hits_all, widths_all = [], []
         for xi in cfg["xis"]:
             r = d[str(xi)]
-            xh, s = np.asarray(r["xi_hat"]), np.hypot(r["sigma_stat"], r["sigma_resp"])
+            xh, s = stat_inputs(d, xi)
             hit, w = np.abs(xh - xi) <= s, 2 * s
             hits_all.append(hit)
             widths_all.append(w)
-            assert abs(hit.mean() - r["cov_tot_true"]) < 1e-12, (arm, xi)
+            assert abs(hit.mean() - r["cov_stat_true"]) < 1e-12, (arm, xi)
             rows.append((arm, str(xi), len(hit), hit.mean(), w.mean()))
         hit, w = np.concatenate(hits_all), np.concatenate(widths_all)
-        assert abs(hit.mean() - d["all"]["coverage_tot_true"]) < 1e-12 and abs(w.mean() - d["all"]["width"]) < 1e-12
+        assert abs(hit.mean() - d["all"]["coverage_stat_true"]) < 1e-12
         rows.append((arm, "all", len(hit), hit.mean(), w.mean()))
     tab = pd.DataFrame(rows, columns=["arm", "xi_true", "n_pseudo_experiments", "coverage", "mean_width_2sigma"])
     tab["coverage_binomial_err"] = np.sqrt(tab.coverage * (1 - tab.coverage) / tab.n_pseudo_experiments)
@@ -50,8 +66,9 @@ def make(cfg, style, out_root, formats):
     out = out_root / cfg["out"]
     color, labels, marker = cfg["colors"], cfg["labels"], cfg["markers"]
     order = cfg["rows"]
-    off = dict(zip(cfg["xis"], (-0.22, 0.0, 0.22)))
-    n = int(tab[tab.xi_true != "all"].n_pseudo_experiments.iloc[0])
+    off = dict(zip(cfg["xis"], np.linspace(-0.22, 0.22, len(cfg["xis"]))))
+    settings = cfg["trial_settings"]
+    n = settings["n_pe"]
     half = 2 * np.sqrt(NOMINAL * (1 - NOMINAL) / n)
     with rp.context():
         fig, ax = plt.subplots(figsize=cfg["fig_in"])
@@ -64,7 +81,7 @@ def make(cfg, style, out_root, formats):
                             color=color[arm], ms=9, elinewidth=2.0, capsize=4, capthick=2.0, zorder=3)
         ax.set_yticks(range(len(order)), [labels[a] for a in order])
         for t, arm in zip(ax.get_yticklabels(), order):
-            t.set_color("black" if arm == "target" else color[arm])
+            t.set_color("black" if arm in ("target", "pretrained") else color[arm])
         ax.set_ylim(len(order) - 0.5, -0.5)
         ax.set_xlim(*cfg["xlim"])
         ax.set_xlabel("Coverage of the true $\\xi$ (68.27% intervals)")
@@ -79,18 +96,18 @@ def make(cfg, style, out_root, formats):
         plt.close(fig)
 
     caption = f"""
-**Question.** Are the smaller unfolded uncertainties after post-training still honest, i.e. do the 68% intervals
-contain the true parameter of interest at the nominal rate?
+**Question.** How often does the statistical interval contain the true parameter for a fixed response?
 
-**Caption.** Coverage of the true ξ by the 68.27% intervals ξ̂ ± σ, for three true values (markers), in the
-synthetic problem. Each point uses {n} independent pseudo-experiments of 50,000 events, unfolded by
-response-matrix inversion; σ combines the Poisson uncertainty and the statistical uncertainty of the response
-matrix. Error bars: binomial; dashed line: nominal 68.27%; grey band: acceptance region ±2 binomial standard
-deviations around nominal, fixed before the test. Distribution-level, event-level and combined are the three
-DGPO preferences; target distribution: exact posterior. One training run, policy step 15,000.
+**Caption.** Each point gives the fraction of {n} independent pseudo-experiments of {settings['n_data']:,} events
+in which ξ̂ ± σ_stat contains the injected ξ. Each model uses a fixed response matrix.
+Only the Poisson variances of the pseudo-data enter σ_stat. Error bars show binomial standard errors.
+The dashed line marks 68.27% and the grey band spans two binomial standard deviations on either side.
+The target is the exact posterior. Each DGPO variant uses one training run at step {settings['step']:,}.
 """
-    inputs = {p.name: sha256(p) for p in sorted(repo_path(cfg["data_dir"]).glob("fresh-coverage-step15000-*.json"))}
+    paths = (repo_path(cfg["data_dir"]) / f"fresh-coverage-step{settings['step']}-{key}.json"
+             for key in cfg["coverage_key"].values())
+    inputs = {p.name: sha256(p) for p in paths}
     write_outputs(out, tables={"source-table.csv": tab}, caption=caption,
-                  provenance={"inputs": inputs, "policy_step": 15000, "nominal": NOMINAL,
-                              "interval": "xi_hat +- hypot(sigma_stat, sigma_resp)"})
+                  provenance={"inputs": inputs, "policy_step": settings["step"], "nominal": NOMINAL,
+                              "interval": "xi_hat +- sigma_stat"})
     return written
