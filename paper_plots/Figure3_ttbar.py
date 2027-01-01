@@ -15,7 +15,8 @@ from matplotlib.patches import Patch
 from matplotlib.ticker import LogLocator, MultipleLocator, NullFormatter
 
 from config import BASE_STYLE
-from figure3_config import BINS, HELICITY, LAYOUT, OBS, REFERENCE_LINE, STEP_LABELS, STYLE, X_METRIC
+from figure3_config import (BINS, HELICITY, LAYOUT, OBS, REFERENCE_LINE, REFERENCE_ROW,
+                            STEP_LABELS, STYLE, X_METRIC)
 from figures.common import figsize, repo_path, signed
 from figures.ttbar_figure3_data import load
 
@@ -192,7 +193,7 @@ def color_key(frame, mesh, center, values, spec):
             frame.text(pos, y, label, ha=align, va="center", fontsize=spec["scale_pt"])
 
 
-def comparison(frame, table, spec):
+def comparison(frame, table, spec, reference=None):
     width, height = frame.get_position().size * frame.figure.get_size_inches() * 72
     frame.set(xlim=(0, width), ylim=(height, 0))
     left, bottom, right, top = spec["margins"]
@@ -200,7 +201,8 @@ def comparison(frame, table, spec):
     gap, pad = spec["group_gap"], spec["method_gap"]
     blocks = spec["blocks"]
     unit = (width - left - right - gap*(len(blocks)-1)) / sum(b[3] for b in blocks)
-    row_height = (height - top - bottom - pad*(len(groups)-1))/len(table)
+    ref_height = REFERENCE_ROW["height_mm"] * 72 / 25.4 if reference is not None else 0
+    row_height = (height - top - bottom - ref_height - pad*(len(groups)-1))/len(table)
     cmap = LinearSegmentedColormap.from_list("reduction", spec["colors"], N=257)
     assert [metric for _, columns, _, _ in blocks for metric in columns] == list(table.columns)
     row_edges = {}
@@ -220,6 +222,12 @@ def comparison(frame, table, spec):
             frame.text(gx, rows[k]+row_height/2, name, ha="center", va="center", fontsize=spec["label_pt"])
         y = rows[-1] + pad
 
+    if reference is not None:
+        # The published ratios have their own denominator and never enter the percentage scales.
+        ref_y = height - bottom - row_height / 2
+        frame.hlines(y-pad/2, inset, width-right, color=spec["rule"], lw=0.45)
+        frame.text(left/2, ref_y, REFERENCE_ROW["label"], ha="center", va="center",
+                   fontsize=spec["label_pt"])
     scales = {}
     x = left
     for title, columns, limits, weight in blocks:
@@ -242,6 +250,16 @@ def comparison(frame, table, spec):
                 for cx, value in zip(centers, row):
                     frame.text(cx, rows[k]+row_height/2, signed(value, 1).lstrip("+"),
                                ha="center", va="center", fontsize=spec["value_pt"], color=spec["ink"])
+        if reference is not None:
+            if columns == REFERENCE_ROW["fields"]:
+                frame.text(center, (y + ref_y - row_height/2)/2, REFERENCE_ROW["heading"],
+                           ha="center", va="center", fontsize=spec["scale_pt"])
+            for cx, column in zip(centers, columns):
+                value = reference[column]
+                missing = np.isnan(value)
+                label = REFERENCE_ROW["missing"] if missing else f"{value:.1f}×"
+                frame.text(cx, ref_y, label, ha="center", va="center",
+                           fontsize=spec["value_pt"], color=spec["rule"] if missing else spec["ink"])
         start, _, fields, _ = scales.get(limits, (x, x, [], None))
         scales[limits] = (start, x+block_width, fields+columns, mesh)
         x += block_width + gap
@@ -249,10 +267,12 @@ def comparison(frame, table, spec):
         color_key(frame, mesh, (start+end)/2, table[fields].to_numpy(), spec)
 
 
-def render(out, table, points, bins):
-    fig = plt.figure(figsize=figsize(LAYOUT["width_mm"], sum(LAYOUT["row_mm"])))
+def render(out, table, points, bins, reference):
+    key, plots, summary = LAYOUT["row_mm"]
+    heights = (key, plots, summary + REFERENCE_ROW["height_mm"])
+    fig = plt.figure(figsize=figsize(LAYOUT["width_mm"], sum(heights)))
     gs = GridSpec(3, 2, figure=fig, left=0, right=1, top=1, bottom=0, hspace=0,
-                  height_ratios=LAYOUT["row_mm"], width_ratios=LAYOUT["top_widths"],
+                  height_ratios=heights, width_ratios=LAYOUT["top_widths"],
                   wspace=LAYOUT["top_gap"])
     frames = {k: fig.add_subplot(s) for k, s in
               (("legend", gs[0, :]), ("a", gs[1, 0]), ("b", gs[1, 1]), ("c", gs[2, :]))}
@@ -263,7 +283,7 @@ def render(out, table, points, bins):
     legend(frames["legend"])
     trajectory(frames["a"], points)
     differential(frames["b"], bins)
-    comparison(frames["c"], table, LAYOUT["heatmap"])
+    comparison(frames["c"], table, LAYOUT["heatmap"], reference)
     for ext in ("pdf", "png"):
         fig.savefig(out / f"{STEM}.{ext}")
     for key, ax in frames.items():
@@ -301,9 +321,10 @@ def main():
     args = parser.parse_args()
     out = args.output
     out.mkdir(exist_ok=True, parents=True)
-    table, points, bins, checks, w_table, covariances = load(args.manuscript)
+    table, points, bins, checks, w_table, covariances, reference = load(args.manuscript)
     points.to_csv(out / "trajectories.csv", index=False)
     bins.to_csv(out / "leading-top-bins.csv", index=False)
+    reference.to_csv(out / "nu2flows-reference.csv", index_label="metric")
     if args.manuscript:
         changed = checks.manuscript_pct.notna() & checks.manuscript_pct.ne(checks.display_pct)
         print(f"{changed.sum()} of {checks.manuscript_pct.count()} manuscript entries differ from the evaluation.")
@@ -317,7 +338,7 @@ def main():
         if source.parent != out.resolve():
             copyfile(source, out / source.name)
     with BASE_STYLE.context(), plt.rc_context(STYLE["typography"]):
-        render(out, table, points, bins)
+        render(out, table, points, bins, reference)
         render_helicity(out, w_table, covariances)
 
 

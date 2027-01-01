@@ -1,0 +1,12 @@
+metric,median_ratio_to_nu_truth
+fpd,
+nu_pt,
+nu_eta,
+nu_phi,
+top_mass,
+J,
+pt_t1,2.0
+pt_t2,
+pt_tt,1.5
+y_tt,1.8
+dphi_ll,1.5

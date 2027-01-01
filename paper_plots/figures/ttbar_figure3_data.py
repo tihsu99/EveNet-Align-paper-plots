@@ -74,7 +74,22 @@ def trajectories(scan, lock, digest):
     return points
 
 
-def differential(folder, lock, digest):
+def published_ratios():
+    """Read the nominal Table V row for each observable with its original truth denominator."""
+    spec = BINS["nu2flows"]
+    source = pd.read_csv(repo_path(spec["data"]))
+    rows = source[source.method == spec["method"]]
+    assert set(rows.observable) == set(BINS["observables"])
+    for obs, group in rows.groupby("observable"):
+        n = len(BINS["xlabels"][obs][1])
+        np.testing.assert_array_equal(group.bin.sort_values(), np.arange(n * len(BINS["mtt_labels"])))
+        np.testing.assert_array_equal(group.bin, n * group.mtt_bin + group.x_bin)
+    ratios = rows.relative_uncertainty_to_nu_truth
+    assert np.isfinite(ratios).all() and (ratios > 0).all()
+    return rows
+
+
+def differential(folder, lock, digest, published_bins):
     """Use indexed t1 on the evaluation sample and preserve the external normalization."""
     source = repo_path(BINS["data"])
     meta = json.loads(source.with_name("provenance.json").read_text())
@@ -106,9 +121,7 @@ def differential(folder, lock, digest):
     np.testing.assert_allclose(d.ratio_hybrid_to_mcnu, d.ratio_dgpo_to_mcnu, rtol=1e-12)
     np.testing.assert_allclose(d.reduction_hybrid_pct, d.reduction_vs_pretrained_percent, atol=1e-9)
     published = pd.read_csv(DATA / "published_TableV_pt.csv").sort_values("bin", ignore_index=True)
-    spec = BINS["nu2flows"]
-    source = pd.read_csv(repo_path(spec["data"]))
-    reference = source[(source.method == spec["method"]) & (source.observable == OBS)].sort_values("bin")
+    reference = published_bins[published_bins.observable == OBS].sort_values("bin")
     pd.testing.assert_frame_equal(published, reference.reset_index(drop=True), check_dtype=False)
     np.testing.assert_array_equal(published[["bin", "mtt_bin", "x_bin"]], d[["bin", "mtt_bin", "observable_bin"]])
     d["nu2flows_published"] = published.relative_uncertainty_to_nu_truth.to_numpy()
@@ -205,11 +218,14 @@ def load(manuscript=None):
     methods = pd.concat([reward, pidm, scratch]).set_index("arm", verify_integrity=True)
     digest = sha256(folders["reward"] / "locked-selection.json")
     points = trajectories(scan, lock, digest)
-    bins = differential(folders["reward"], lock, digest)
+    published = published_ratios()
+    bins = differential(folders["reward"], lock, digest, published)
+    medians = published.groupby("observable").relative_uncertainty_to_nu_truth.median()
+    reference = medians.reindex(TOP_COLUMNS).rename("median_ratio_to_nu_truth")
     heatmap, checks, covariances = evaluation(methods, folders, lock, bins)
     if manuscript:
         printed = table_from_tex(manuscript)
         checks["manuscript_pct"] = [
             printed.loc[(r.guidance, r.training), r.metric] if r.training in TRAINING and r.metric in METRICS
             else np.nan for r in checks.itertuples()]
-    return heatmap[TOP_COLUMNS], points, bins, checks, heatmap[W_GAINS + W_REDUCTIONS], covariances
+    return heatmap[TOP_COLUMNS], points, bins, checks, heatmap[W_GAINS + W_REDUCTIONS], covariances, reference

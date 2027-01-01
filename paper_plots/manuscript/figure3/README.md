@@ -1,6 +1,6 @@
 # Dileptonic top-quark pairs
 
-- Figure 3, reconstruction and unfolding · [PDF](Figure3_ttbar.pdf) · [PNG](Figure3_ttbar.png) · [Heatmap](heatmap.csv)
+- Figure 3, reconstruction and unfolding · [PDF](Figure3_ttbar.pdf) · [PNG](Figure3_ttbar.png) · [Heatmap](heatmap.csv) · [ν²-Flows reference](nu2flows-reference.csv)
 - W helicity measurements · [PDF](Figure_ttbar_Whelicity.pdf) · [PNG](Figure_ttbar_Whelicity.png) · [Heatmap](W_helicity_heatmap.csv)
 
 Run from `paper_plots` with the packages in `requirements.txt`.
@@ -34,7 +34,9 @@ The last four columns refer to DGPO. Both medians use pT(t1). In both figures, T
 
 The [pT(t1) bins](leading-top-bins.csv) in (b) use the 26,789 selected evaluation events and SVD unfolding with kreg = 7. The in-house upper curves share the MC-neutrino denominator. The dashed ν²-Flows curve retains the published sample and ν-truth normalization. Only the three paired DGPO comparisons enter the lower panel. Each uses the matched EveNet f.t. uncertainty in each bin. The trajectory and bin tables retain the source key `hybrid` for the combined reward.
 
-The [heatmap](heatmap.csv) in (c) shows all seven methods. [Unrounded checks](validation.csv) compare every recomputed value to the upstream evaluation table. FPD uses the 39,440 events before cuts. W₁ and unfolding use the selected events. The epoch-115 reference uses 4,096-event chunks for DGPO and Scratch and 2,048 for PIDM. Scratch appears only in (c), with a dash for no preference guidance.
+The [heatmap](heatmap.csv) in (c) shows the seven methods evaluated against EveNet f.t. [Unrounded checks](validation.csv) compare every recomputed value to the upstream evaluation table. FPD uses the 39,440 events before cuts. W₁ and unfolding use the selected events. The epoch-115 reference uses 4,096-event chunks for DGPO and Scratch and 2,048 for PIDM. Scratch appears only in (c), with a dash for no preference guidance.
+
+The unshaded [ν²-Flows row](nu2flows-reference.csv) reports the median of the 16 published uncertainty ratios per observable from [Raine et al., Table V](https://arxiv.org/pdf/2307.02405#page=18). Each ratio uses that study’s ν-Truth denominator. The external sample has no paired EveNet baseline, so these ratios are separate from the two percentage scales. The [input table](../../data/ttbar/nu2flows_published/table-v-relative-uncertainty.csv) uses the nominal ν²-Flows model. As in (b), the paper’s single top-quark pT distribution occupies the t1 column. Dashes mark the seven unavailable quantities, including t2. The CSV leaves those cells empty.
 
 Lavender indicates improvement, ochre indicates deterioration and off-white marks zero. The left scale saturates at ±90%. The right scale spans −18% to +7% for both the median projected information gain over the five spectra and the five median uncertainty reductions. The two sides of zero scale independently. Values are printed to one decimal place, including those outside the color range.
 

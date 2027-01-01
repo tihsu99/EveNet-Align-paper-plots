@@ -32,6 +32,11 @@ X_METRIC = {
     "metric": "fpd", "column": "fpd_ratio", "label": "Relative FPD",
     "limits": (0.2, 11), "ticks": [0.2, 0.5, 1, 2, 5, 10],
 }
+REFERENCE_ROW = {
+    "height_mm": 10, "label": BINS["nu2flows"]["label"],
+    "heading": r"Median unfolded uncertainty relative to $\nu$-Truth",
+    "fields": UNFOLD, "missing": "—",
+}
 LAYOUT = {
     "width_mm": PRINT["text_mm"], "row_mm": (7, 80, 61.5),
     "top_widths": (40, 60), "top_gap": 0.065,
