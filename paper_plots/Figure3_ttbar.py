@@ -8,7 +8,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm, to_rgb
+from matplotlib.colors import LinearSegmentedColormap, ListedColormap, TwoSlopeNorm, to_rgb
 from matplotlib.gridspec import GridSpec
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
@@ -198,12 +198,17 @@ def comparison(frame, table, spec, reference=None):
     frame.set(xlim=(0, width), ylim=(height, 0))
     left, bottom, right, top = spec["margins"]
     groups = {name: group.droplevel("training") for name, group in table.groupby(level="training", sort=False)}
+    if reference is not None:
+        # Share the grid with the percentage rows but keep the published ratios out of both scales.
+        groups = {REFERENCE_ROW["label"]: reference.to_frame(REFERENCE_ROW["missing"]).T, **groups}
+        frame.text(left/2, height-spec["scale_bottom"], REFERENCE_ROW["key"],
+                   ha="center", va="center", fontsize=spec["scale_pt"])
     gap, pad = spec["group_gap"], spec["method_gap"]
     blocks = spec["blocks"]
     unit = (width - left - right - gap*(len(blocks)-1)) / sum(b[3] for b in blocks)
-    ref_height = REFERENCE_ROW["height_mm"] * 72 / 25.4 if reference is not None else 0
-    row_height = (height - top - bottom - ref_height - pad*(len(groups)-1))/len(table)
+    row_height = (height - top - bottom - pad*(len(groups)-1))/sum(map(len, groups.values()))
     cmap = LinearSegmentedColormap.from_list("reduction", spec["colors"], N=257)
+    neutral = ListedColormap([REFERENCE_ROW["fill"]]).with_extremes(bad=REFERENCE_ROW["empty"])
     assert [metric for _, columns, _, _ in blocks for metric in columns] == list(table.columns)
     row_edges = {}
 
@@ -216,18 +221,12 @@ def comparison(frame, table, spec, reference=None):
         rows = row_edges[method] = y + np.arange(len(group)+1)*row_height
         if y > top:
             frame.hlines(rows[0]-pad/2, inset, left-inset, color=spec["rule"], lw=0.4)
-        frame.text(tx, rows.mean(), method, ha="center", va="center",
-                   fontsize=LAYOUT["key_pt"], weight="bold")
+        size = spec["label_pt"] if method == REFERENCE_ROW["label"] else LAYOUT["key_pt"]
+        frame.text(tx, rows.mean(), method, ha="center", va="center", fontsize=size, weight="bold")
         for k, name in enumerate(group.index):
             frame.text(gx, rows[k]+row_height/2, name, ha="center", va="center", fontsize=spec["label_pt"])
         y = rows[-1] + pad
 
-    if reference is not None:
-        # The published ratios have their own denominator and never enter the percentage scales.
-        ref_y = height - bottom - row_height / 2
-        frame.hlines(y-pad/2, inset, width-right, color=spec["rule"], lw=0.45)
-        frame.text(left/2, ref_y, REFERENCE_ROW["label"], ha="center", va="center",
-                   fontsize=spec["label_pt"])
     scales = {}
     x = left
     for title, columns, limits, weight in blocks:
@@ -244,32 +243,26 @@ def comparison(frame, table, spec, reference=None):
         norm = TwoSlopeNorm(vmin=limits[0], vcenter=0, vmax=limits[1])
         for method, rows in row_edges.items():
             values = groups[method][columns].to_numpy()
-            mesh = frame.pcolormesh(edges, rows, values, cmap=cmap, norm=norm,
-                                    edgecolors=spec["grid"], linewidth=0.65)
+            published = method == REFERENCE_ROW["label"]
+            frame.pcolormesh(edges, rows, values, cmap=neutral if published else cmap,
+                             norm=None if published else norm, edgecolors=spec["grid"], linewidth=0.65)
             for k, row in enumerate(values):
                 for cx, value in zip(centers, row):
-                    frame.text(cx, rows[k]+row_height/2, signed(value, 1).lstrip("+"),
-                               ha="center", va="center", fontsize=spec["value_pt"], color=spec["ink"])
-        if reference is not None:
-            if columns == REFERENCE_ROW["fields"]:
-                frame.text(center, (y + ref_y - row_height/2)/2, REFERENCE_ROW["heading"],
-                           ha="center", va="center", fontsize=spec["scale_pt"])
-            for cx, column in zip(centers, columns):
-                value = reference[column]
-                missing = np.isnan(value)
-                label = REFERENCE_ROW["missing"] if missing else f"{value:.1f}×"
-                frame.text(cx, ref_y, label, ha="center", va="center",
-                           fontsize=spec["value_pt"], color=spec["rule"] if missing else spec["ink"])
+                    if published:
+                        label = REFERENCE_ROW["missing"] if np.isnan(value) else f"{value:.1f}×"
+                    else:
+                        label = signed(value, 1).lstrip("+")
+                    frame.text(cx, rows[k]+row_height/2, label, ha="center", va="center",
+                               fontsize=spec["value_pt"], color=spec["ink"])
         start, _, fields, _ = scales.get(limits, (x, x, [], None))
-        scales[limits] = (start, x+block_width, fields+columns, mesh)
+        scales[limits] = (start, x+block_width, fields+columns, matplotlib.cm.ScalarMappable(norm, cmap))
         x += block_width + gap
     for start, end, fields, mesh in scales.values():
         color_key(frame, mesh, (start+end)/2, table[fields].to_numpy(), spec)
 
 
 def render(out, table, points, bins, reference):
-    key, plots, summary = LAYOUT["row_mm"]
-    heights = (key, plots, summary + REFERENCE_ROW["height_mm"])
+    heights = LAYOUT["row_mm"]
     fig = plt.figure(figsize=figsize(LAYOUT["width_mm"], sum(heights)))
     gs = GridSpec(3, 2, figure=fig, left=0, right=1, top=1, bottom=0, hspace=0,
                   height_ratios=heights, width_ratios=LAYOUT["top_widths"],

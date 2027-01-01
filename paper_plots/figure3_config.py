@@ -33,12 +33,12 @@ X_METRIC = {
     "limits": (0.2, 11), "ticks": [0.2, 0.5, 1, 2, 5, 10],
 }
 REFERENCE_ROW = {
-    "height_mm": 10, "label": BINS["nu2flows"]["label"],
-    "heading": r"Median unfolded uncertainty relative to $\nu$-Truth",
-    "fields": UNFOLD, "missing": "—",
+    "label": r"$\nu^2$-Flows", "missing": "—",
+    "key": r"× Median ratio to $\nu$-Truth",
+    "fill": "#E3E8EA", "empty": "#F4F5F5",
 }
 LAYOUT = {
-    "width_mm": PRINT["text_mm"], "row_mm": (7, 80, 61.5),
+    "width_mm": PRINT["text_mm"], "row_mm": (7, 80, 68.2),
     "top_widths": (40, 60), "top_gap": 0.065,
     "letter_pt": PRINT["letter_pt"], "key_pt": PRINT["legend_pt"],
     # Left, bottom, right and top margins inside each export.
