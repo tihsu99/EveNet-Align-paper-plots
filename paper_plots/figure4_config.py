@@ -12,8 +12,8 @@ BASELINE, COMBINED = VALIDATION["models"]
 ORACLE = "Oracle3000"
 MODELS = {
     BASELINE: VALIDATION["models"][BASELINE],
-    ORACLE: ("Truth-matching reward (3,000 steps)", STYLE["colors"]["truth"], "^"),
-    COMBINED: ("Combined reward (7,500 steps)", *VALIDATION["models"][COMBINED][1:]),
+    ORACLE: (ABLATION["models"][ORACLE][0], STYLE["colors"]["truth"], "^"),
+    COMBINED: ABLATION["models"][COMBINED],
 }
 COEFFICIENTS = TAU_B + TAU_C
 FAMILIES = {"B": TAU_B, "C": TAU_C, "all": COEFFICIENTS}
